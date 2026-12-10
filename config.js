@@ -4,7 +4,7 @@
    (onglet Parametres) priment sur les valeurs ci-dessous.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.11.0",
+  version: "3.12.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -13,9 +13,13 @@ window.UTMB_CONFIG = {
      1 = rendu validé ; plages appliquées par app.js : 0.75 à 1.35. */
   cover: {
     zoom: 1, zoomMobile: 1,
-    titleX: 52.5, titleY: 67.5,
-    titleXMobile: 57.5, titleYMobile: 74,
-    titleSize: 22, titleSizeMobile: 16,
+    titleX: 53.6, titleY: 68.5,
+    titleXTablet: 52.8, titleYTablet: 67.2,
+    titleXMobile: 56.3, titleYMobile: 62.4,
+    titleSize: 27, titleSizeTablet: 22, titleSizeMobile: 13,
+    countdownX: 53, countdownBottom: 48.8, countdownScale: 100,
+    countdownXTablet: 53.5, countdownBottomTablet: 85.1, countdownScaleTablet: 81,
+    countdownXMobile: 55.2, countdownBottomMobile: 139.8, countdownScaleMobile: 83,
     imageX: 50, imageY: 50, imageXMobile: 50, imageYMobile: 50
   },
 
@@ -73,22 +77,28 @@ window.UTMB_CONFIG = {
       carte_zoom_etape: 12.1,
       couverture_zoom: 1,
       couverture_zoom_mobile: 1,
-      couverture_texte_position_h: 52.5,
-      couverture_texte_position_v: 67.5,
-      couverture_texte_position_h_mobile: 52.5,
-      couverture_texte_position_v_mobile: 74,
-      couverture_texte_taille: 22,
-      couverture_texte_taille_mobile: 16,
+      couverture_texte_position_h: 53.6,
+      couverture_texte_position_v: 68.5,
+      couverture_texte_taille: 27,
+      couverture_texte_position_h_tablette: 52.8,
+      couverture_texte_position_v_tablette: 67.2,
+      couverture_texte_taille_tablette: 22,
+      couverture_texte_position_h_mobile: 56.3,
+      couverture_texte_position_v_mobile: 62.4,
+      couverture_texte_taille_mobile: 13,
       couverture_image_position_h: 50,
       couverture_image_position_v: 50,
       couverture_image_position_h_mobile: 50,
       couverture_image_position_v_mobile: 50,
-      compte_rebours_position_h: 50,
-      compte_rebours_position_v: 16,
+      compte_rebours_position_h: 53,
+      compte_rebours_position_v: 48.8,
       compte_rebours_echelle: 100,
-      compte_rebours_position_h_mobile: 50,
-      compte_rebours_position_v_mobile: 11.52,
-      compte_rebours_echelle_mobile: 100
+      compte_rebours_position_h_tablette: 53.5,
+      compte_rebours_position_v_tablette: 85.1,
+      compte_rebours_echelle_tablette: 81,
+      compte_rebours_position_h_mobile: 55.2,
+      compte_rebours_position_v_mobile: 139.8,
+      compte_rebours_echelle_mobile: 83
     },
     etapes: [
       { id:"etape-1", ordre:1, cp:"Départ", lieu:"Domaine des Hayes", km:0, altitude:82, titre:"Le Départ", sous_titre:"Entrée dans la légende", type:"texte", statut:"ouvert", indice:"", lat:47.9820, lng:-2.0500,

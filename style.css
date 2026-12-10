@@ -1869,3 +1869,21 @@ body:not(.book-closed){
 /* V3.11 : garde-fous appliqués uniquement lorsqu'une taille Studio diffère de 100 %. */
 .font-studio-scaled{overflow-wrap:anywhere;word-break:normal;max-width:100%}
 .cover-inscription-localized.font-studio-scaled{overflow-wrap:normal;max-width:none}
+
+/* =====================================================================
+   V3.12.0 — ancrages définitifs issus de BROCELIANDE_REGLAGES_COUVERTURE_V2
+   PC paysage = valeurs de base ; tablette paysage = profil dédié ;
+   mobile portrait = profil mobile existant. Le scintillement reste inchangé.
+   ===================================================================== */
+@media (min-width:601px) and (max-width:1200px) and (orientation:landscape){
+  .cover-inscription-localized{
+    left:var(--cover-title-x-tablet,52.8%)!important;
+    top:var(--cover-title-y-tablet,67.2%)!important;
+    font-size:var(--cover-title-size-tablet,22px)!important;
+  }
+  .cover-countdown{
+    left:var(--cover-countdown-x-tablet,53.5%);
+    bottom:max(var(--cover-countdown-bottom-tablet,85.1px),env(safe-area-inset-bottom));
+    transform:translateX(-50%) scale(var(--cover-countdown-scale-tablet,.81));
+  }
+}

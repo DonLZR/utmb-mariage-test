@@ -23,29 +23,35 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.11.0">
+  <link rel="stylesheet" href="style.css?v=3.12.0">
 
-  <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
+  <!-- V3.12.0 — ancrages définitifs PC paysage, tablette paysage et mobile portrait -->
   <style id="cover-v350">
     .book-cover-screen {
       --cover-zoom: 1;
       --cover-zoom-mobile: 1;
-      --cover-title-x: 52.5%;
-      --cover-title-y: 67.5%;
-      --cover-title-x-mobile: 52.5%;
-      --cover-title-y-mobile: 74%;
-      --cover-title-size: 22px;
-      --cover-title-size-mobile: 16px;
+      --cover-title-x: 53.6%;
+      --cover-title-y: 68.5%;
+      --cover-title-size: 27px;
+      --cover-title-x-tablet: 52.8%;
+      --cover-title-y-tablet: 67.2%;
+      --cover-title-size-tablet: 22px;
+      --cover-title-x-mobile: 56.3%;
+      --cover-title-y-mobile: 62.4%;
+      --cover-title-size-mobile: 13px;
       --cover-image-x: 50%;
       --cover-image-y: 50%;
       --cover-image-x-mobile: 50%;
       --cover-image-y-mobile: 50%;
-      --cover-countdown-x: 50%;
-      --cover-countdown-bottom: 16px;
+      --cover-countdown-x: 53%;
+      --cover-countdown-bottom: 48.8px;
       --cover-countdown-scale: 1;
-      --cover-countdown-x-mobile: 50%;
-      --cover-countdown-bottom-mobile: 11.52px;
-      --cover-countdown-scale-mobile: 1;
+      --cover-countdown-x-tablet: 53.5%;
+      --cover-countdown-bottom-tablet: 85.1px;
+      --cover-countdown-scale-tablet: .81;
+      --cover-countdown-x-mobile: 55.2%;
+      --cover-countdown-bottom-mobile: 139.8px;
+      --cover-countdown-scale-mobile: .83;
       position: fixed;
       inset: 0;
       z-index: 40;
@@ -443,10 +449,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.11.0"></script>
-  <script src="config.js?v=3.11.0"></script>
-  <script src="i18n.js?v=3.11.0"></script>
-  <script src="cover.js?v=3.11.0"></script>
-  <script src="app.js?v=3.11.0"></script>
+  <script src="cles.js?v=3.12.0"></script>
+  <script src="config.js?v=3.12.0"></script>
+  <script src="i18n.js?v=3.12.0"></script>
+  <script src="cover.js?v=3.12.0"></script>
+  <script src="app.js?v=3.12.0"></script>
 </body>
 </html>
