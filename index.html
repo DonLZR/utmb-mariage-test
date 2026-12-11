@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
@@ -23,65 +23,44 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.12.0">
+  <link rel="stylesheet" href="style.css?v=3.13.0">
 
-  <!-- V3.12.0 — ancrage déterministe à la couverture : PC, tablette et mobile -->
-  <style id="cover-v312">
+  <!-- V3.13.0 — composition de couverture solidaire : image, inscription et chrono -->
+  <style id="cover-v313">
     .book-cover-screen {
-      /* Profil PC paysage validé sur la capture de référence 1440 × 900.
-         Toutes les dimensions sont exprimées dans le repère de l'image 1536 × 1024. */
-      --cover-stage-width: max(100vw, 150vh);
-      --cover-stage-width: max(100vw, 150lvh);
-      --cover-title-x: 53.62%;
-      --cover-title-y: 67.35%;
-      --cover-title-width: 50cqw;
-      --cover-title-font: 1.875cqw;
-      --cover-countdown-x: 52.99%;
-      --cover-countdown-y: 87.11%;
-      --cover-countdown-width: 37.12cqw;
-      --cover-countdown-height: 7.15cqw;
-      --cover-countdown-radius: 1.18cqw;
-      --cover-countdown-pad-x: .80cqw;
-      --cover-countdown-pad-y: .55cqw;
-      --cover-countdown-gap: .36cqw;
-      --cover-countdown-label-size: .76cqw;
-      --cover-countdown-value-size: 1.94cqw;
-      --cover-countdown-unit-size: .69cqw;
+      --cover-zoom: 1;
+      --cover-focus-x: 53.6%;
+      --cover-title-x: 53.6%;
+      --cover-title-y: 67.4%;
+      --cover-title-size: 1.875cqw;
+      --cover-countdown-x: 53.6%;
+      --cover-countdown-y: 82.7%;
+      --cover-countdown-width: 26.6cqw;
       position: fixed;
       inset: 0;
       z-index: 40;
       display: grid;
       place-items: center;
-      width: 100%;
-      height: 100vh;
-      height: 100lvh;
+      width: 100vw;
+      height: 100svh;
       min-height: 100vh;
-      min-height: 100lvh;
       overflow: hidden;
       margin: 0;
       padding: 0;
-      background: #030906;
+      background: #020805;
       perspective: 1800px;
       isolation: isolate;
       opacity: 1;
       transition: background-color .34s ease;
     }
-    .book-cover-screen::before {
-      content: "";
-      position: absolute;
-      inset: -2rem;
-      z-index: -2;
-      background: url("assets/cover/cover-main-v333.png") center/cover no-repeat;
-      filter: blur(13px) brightness(.48) saturate(.82);
-      transform: scale(1.08);
-    }
+    .book-cover-screen::before { display: none; }
     .book-cover-screen::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: -1;
+      z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 48%, transparent 24%, rgba(1,10,7,.52) 100%);
+      background: radial-gradient(circle at 50% 48%, transparent 46%, rgba(1,10,7,.24) 100%);
       transition: background .7s ease;
     }
     .book-cover-hit {
@@ -105,8 +84,8 @@
       position: absolute;
       inset: 0;
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100svh;
       max-width: none;
       max-height: none;
       margin: 0;
@@ -115,52 +94,53 @@
       transform-origin: 8% 50%;
       transform-style: preserve-3d;
       transition: transform .66s cubic-bezier(.16,.76,.2,1), opacity .54s ease .08s, filter .58s ease;
+      box-shadow: none;
     }
-    /* Le canevas garde exactement le ratio de l'image et couvre le petit viewport.
-       L'image, le titre et le chrono subissent donc toujours la même mise à l'échelle. */
+    /*
+      Canevas paysage au ratio exact de l'image source (1536 × 1024).
+      Sa taille est le minimum nécessaire pour remplir l'écran. L'image ne reçoit
+      donc aucun zoom supplémentaire ; les trois éléments suivent le même transform.
+    */
     .book-cover-visual {
       position: absolute;
       left: 50%;
       top: 50%;
       display: block;
-      width: var(--cover-stage-width);
-      height: calc(var(--cover-stage-width) * 2 / 3);
-      max-width: none;
-      max-height: none;
+      width: max(100vw, 150svh);
+      height: max(100svh, 66.666667vw);
       overflow: visible;
-      transform: translate(-50%, -50%);
-      transform-origin: 50% 50%;
       container-type: inline-size;
+      transform: translate(calc(0% - var(--cover-focus-x, 53.6%)), -50%) scale(var(--cover-zoom, 1));
+      transform-origin: var(--cover-focus-x, 53.6%) 50%;
+      transition: transform .3s ease;
     }
-    .book-cover-picture {
+    .book-cover-picture,
+    .book-cover-picture img {
       position: absolute;
       inset: 0;
       display: block;
       width: 100%;
       height: 100%;
-      overflow: hidden;
     }
+    .book-cover-picture { overflow: hidden; }
     .book-cover-picture img {
-      display: block;
-      width: 100%;
-      height: 100%;
       max-width: none;
       object-fit: fill;
-      object-position: 50% 50%;
+      object-position: center;
       transform: none;
-      filter: none;
+      filter: none !important;
+      -webkit-filter: none !important;
     }
     .cover-inscription-localized {
-      --cover-title-fit: 1;
       position: absolute;
       z-index: 2;
-      left: var(--cover-title-x);
-      top: var(--cover-title-y);
+      left: var(--cover-title-x, 53.6%);
+      top: var(--cover-title-y, 67.4%);
       display: flex;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      width: var(--cover-title-width);
+      width: 70cqw;
       max-width: none;
       margin: 0;
       padding: 0;
@@ -170,7 +150,7 @@
       text-align: center;
       pointer-events: none;
       font-family: "Cinzel Decorative", "Cinzel", Georgia, serif;
-      font-size: calc(var(--cover-title-font) * var(--cover-title-fit)) !important;
+      font-size: var(--cover-title-size, 1.875cqw) !important;
       font-weight: 700;
       line-height: 1;
       letter-spacing: .01em;
@@ -193,74 +173,81 @@
     .cover-countdown {
       position: absolute;
       z-index: 5;
-      left: var(--cover-countdown-x);
-      top: var(--cover-countdown-y);
-      display: grid;
-      grid-template-rows: auto 1fr;
-      justify-items: center;
-      align-items: center;
-      gap: var(--cover-countdown-gap);
+      left: var(--cover-countdown-x, 53.6%);
+      top: var(--cover-countdown-y, 82.7%);
+      bottom: auto;
       box-sizing: border-box;
-      width: var(--cover-countdown-width);
-      height: var(--cover-countdown-height);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: .42cqw;
+      width: var(--cover-countdown-width, 26.6cqw);
       margin: 0;
-      padding: var(--cover-countdown-pad-y) var(--cover-countdown-pad-x);
-      border: .07cqw solid rgba(227,195,123,.58);
-      border-radius: var(--cover-countdown-radius);
-      transform: translate(-50%, -50%);
-      transform-origin: 50% 50%;
-      background: linear-gradient(145deg,rgba(5,29,20,.92),rgba(12,54,39,.86));
-      box-shadow: 0 1.1cqw 2.6cqw rgba(0,0,0,.42), inset 0 0 0 .07cqw rgba(255,244,208,.08);
+      padding: .62cqw .82cqw .68cqw;
+      border: 1px solid rgba(227,195,123,.72);
+      border-radius: 1.05cqw;
+      background: linear-gradient(145deg,rgba(5,29,20,.94),rgba(12,54,39,.90));
+      box-shadow: 0 1.05cqw 2.5cqw rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,244,208,.10);
       color: #f1dfb1;
       pointer-events: none;
-      backdrop-filter: blur(5px);
+      transform: translate(-50%, -50%);
+      transform-origin: 50% 50%;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    /* Bordure extérieure du LAB, indépendante de la bordure interne. */
+    .cover-countdown::before {
+      content: "";
+      position: absolute;
+      inset: -.34cqw;
+      pointer-events: none;
+      border: 1px solid rgba(215,170,91,.92);
+      border-radius: 1.32cqw;
+      box-shadow: 0 0 0 1px rgba(66,42,15,.50), 0 0 .75cqw rgba(215,170,91,.16);
     }
     .cover-countdown[hidden] { display: none !important; }
     .cover-countdown-label {
+      display: block;
+      width: 100%;
+      margin: 0;
       color: #e3c37b;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: var(--cover-countdown-label-size) !important;
-      font-weight: 700;
-      line-height: 1.1;
+      font: 700 .53cqw/1.1 "Cormorant Garamond", Georgia, serif;
       letter-spacing: .22em;
+      text-align: center;
       text-transform: uppercase;
-      white-space: nowrap;
     }
     .cover-countdown-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      align-self: stretch;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      place-items: center;
+      gap: .18cqw;
       width: 100%;
-      min-height: 0;
-      gap: .12cqw;
+      margin: 0;
     }
     .cover-countdown-grid > span {
       display: grid;
-      grid-template-rows: 1fr auto;
+      place-items: center;
+      box-sizing: border-box;
+      width: 100%;
       min-width: 0;
-      align-items: end;
-      justify-items: center;
-      padding: 0 .28cqw;
-      border-left: .055cqw solid rgba(227,195,123,.22);
+      margin: 0;
+      padding: .1cqw .28cqw;
+      border-left: 1px solid rgba(227,195,123,.22);
+      text-align: center;
     }
     .cover-countdown-grid > span:first-child { border-left: 0; }
     .cover-countdown-grid strong {
-      align-self: end;
+      font: 700 1.18cqw/1 "Cinzel Decorative", "Cormorant Garamond", serif;
       color: #fff3cf;
-      font-family: "Cinzel Decorative", "Cormorant Garamond", serif;
-      font-size: var(--cover-countdown-value-size) !important;
-      font-weight: 700;
-      line-height: 1;
-      text-shadow: 0 .14cqw .55cqw rgba(0,0,0,.4);
+      text-align: center;
+      text-shadow: 0 .14cqw .5cqw rgba(0,0,0,.4);
     }
     .cover-countdown-grid small {
-      margin-top: .12cqw;
+      margin-top: .14cqw;
       color: #d7c49a;
-      font-family: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
-      font-size: var(--cover-countdown-unit-size) !important;
-      font-weight: 600;
-      line-height: 1;
+      font: 600 .46cqw/1 "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
       letter-spacing: .05em;
+      text-align: center;
       text-transform: uppercase;
     }
     .book-cover-screen.is-opening { pointer-events: none; opacity: 1; background-color: #000; }
@@ -271,75 +258,84 @@
       filter: brightness(.04) blur(3px);
       opacity: 0;
     }
-    /* Tablette paysage validée sur la capture 1180 × 820. Même image source paysage,
-       mais profil distinct pour reproduire ses proportions visuelles. */
-    @media (min-width: 601px) and (max-width: 1279px) {
+
+    /* Tablette paysage : même image, ancrage propre au cadrage de référence. */
+    @media (min-width: 601px) and (max-width: 1024px) {
       .book-cover-screen {
-        --cover-title-x: 52.69%;
-        --cover-title-y: 67.07%;
-        --cover-title-font: 1.788cqw;
-        --cover-countdown-x: 53.28%;
-        --cover-countdown-y: 85.20%;
-        --cover-countdown-width: 35.34cqw;
-        --cover-countdown-height: 6.72cqw;
-        --cover-countdown-radius: 1.12cqw;
-        --cover-countdown-pad-x: .72cqw;
-        --cover-countdown-pad-y: .48cqw;
-        --cover-countdown-gap: .30cqw;
-        --cover-countdown-label-size: .62cqw;
-        --cover-countdown-value-size: 1.82cqw;
-        --cover-countdown-unit-size: .57cqw;
+        --cover-focus-x: 52.8%;
+        --cover-title-x: 52.8%;
+        --cover-title-y: 67.2%;
+        --cover-title-size: 1.865cqw;
+        --cover-countdown-x: 52.8%;
+        --cover-countdown-y: 82.0%;
+        --cover-countdown-width: 26.6cqw;
       }
     }
-    /* Mobile portrait validé sur la capture 390 × 844. Le canevas passe au ratio
-       exact de l'image verticale 896 × 1200, sans étirement ni déformation. */
+
     @media (max-width: 600px) {
       .book-cover-screen {
-        --cover-stage-width: max(100vw, 74.6667vh);
-        --cover-stage-width: max(100vw, 74.6667lvh);
-        --cover-title-x: 53.90%;
-        --cover-title-y: 62.35%;
-        --cover-title-width: 52cqw;
-        --cover-title-font: 2.07cqw;
-        --cover-countdown-x: 53.22%;
-        --cover-countdown-y: 79.79%;
-        --cover-countdown-width: 50.95cqw;
-        --cover-countdown-height: 11.64cqw;
-        --cover-countdown-radius: 2.35cqw;
-        --cover-countdown-pad-x: 1.25cqw;
-        --cover-countdown-pad-y: .90cqw;
-        --cover-countdown-gap: .55cqw;
-        --cover-countdown-label-size: 1.10cqw;
-        --cover-countdown-value-size: 2.68cqw;
-        --cover-countdown-unit-size: 1.02cqw;
+        --cover-focus-x: 52.6%;
+        --cover-title-x: 52.6%;
+        --cover-title-y: 62.4%;
+        --cover-title-size: 2.05cqw;
+        --cover-countdown-x: 52.6%;
+        --cover-countdown-y: 80.9%;
+        --cover-countdown-width: 49.8cqw;
+        padding: 0;
         background: #020805;
       }
-      .book-cover-screen::before { display: none; }
-      .book-cover-screen::after { background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(0,0,0,.38) 100%); }
-      /* Neutralise les anciens garde-fous mobiles V3.8 marqués !important. */
-      .book-cover-art { width: 100% !important; height: 100% !important; }
+      .book-cover-screen::after { display: none; }
+      .book-cover-art {
+        width: 100vw;
+        height: 100svh;
+        aspect-ratio: auto;
+        max-width: none;
+        max-height: none;
+        overflow: hidden;
+        filter: none;
+        box-shadow: none;
+      }
+      /* Canevas portrait au ratio exact de l'image mobile (896 × 1200). */
       .book-cover-visual {
-        width: var(--cover-stage-width) !important;
-        height: calc(var(--cover-stage-width) * 75 / 56) !important;
+        width: max(100vw, 74.666667svh);
+        height: max(100svh, 133.928571vw);
+        transform: translate(calc(0% - var(--cover-focus-x, 52.6%)), -50%) scale(var(--cover-zoom, 1));
+        transform-origin: var(--cover-focus-x, 52.6%) 50%;
       }
-      .book-cover-picture img { object-fit: fill !important; object-position: 50% 50% !important; }
       .cover-inscription-localized {
-        left: var(--cover-title-x) !important;
-        top: var(--cover-title-y) !important;
-        width: var(--cover-title-width) !important;
-        font-size: calc(var(--cover-title-font) * var(--cover-title-fit)) !important;
+        left: var(--cover-title-x, 52.6%);
+        top: var(--cover-title-y, 62.4%);
+        width: 54cqw;
+        padding: 0;
+        font-size: var(--cover-title-size, 2.05cqw) !important;
+        letter-spacing: 0;
       }
-      .cover-countdown { border-width: .17cqw; box-shadow: 0 2.4cqw 5.8cqw rgba(0,0,0,.42), inset 0 0 0 .12cqw rgba(255,244,208,.08); }
-      .cover-countdown-grid { gap: .20cqw; }
-      .cover-countdown-grid > span { padding-inline: .42cqw; border-left-width: .11cqw; }
-      .cover-countdown-grid strong { text-shadow: 0 .28cqw 1.05cqw rgba(0,0,0,.4); }
-      .cover-countdown-grid small { margin-top: .20cqw; }
+      .cover-countdown {
+        left: var(--cover-countdown-x, 52.6%);
+        top: var(--cover-countdown-y, 80.9%);
+        width: var(--cover-countdown-width, 49.8cqw);
+        padding: 1.18cqw 1.25cqw 1.28cqw;
+        border-radius: 2.15cqw;
+        gap: .72cqw;
+      }
+      .cover-countdown::before { inset: -.58cqw; border-radius: 2.7cqw; }
+      .cover-countdown-label { font-size: .96cqw; letter-spacing: .17em; }
+      .cover-countdown-grid { gap: .12cqw; }
+      .cover-countdown-grid > span { padding: .18cqw .35cqw; }
+      .cover-countdown-grid strong { font-size: 2.12cqw; }
+      .cover-countdown-grid small { margin-top: .26cqw; font-size: .86cqw; }
+      /* La bannière supérieure reste parfaitement nette sur smartphone. */
+      .nav,
+      .nav.scrolled {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
-      .book-cover-screen, .book-cover-art { transition: none; }
+      .book-cover-screen, .book-cover-art, .book-cover-visual { transition: none; }
+      .cover-inscription-localized { animation: none !important; background-position: 50% 50% !important; }
       .book-cover-screen.is-opening { opacity: 0; }
       .book-cover-screen.is-opening .book-cover-art { transform: none; opacity: 1; filter: none; }
-      .cover-inscription-localized { animation: none !important; background-position: 50% 50% !important; }
     }
   </style>
 </head>
@@ -563,10 +559,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.12.0"></script>
-  <script src="config.js?v=3.12.0"></script>
-  <script src="i18n.js?v=3.12.0"></script>
-  <script src="cover.js?v=3.12.0"></script>
-  <script src="app.js?v=3.12.0"></script>
+  <script src="cles.js?v=3.13.0"></script>
+  <script src="config.js?v=3.13.0"></script>
+  <script src="i18n.js?v=3.13.0"></script>
+  <script src="cover.js?v=3.13.0"></script>
+  <script src="app.js?v=3.13.0"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* BROCÉLIANDE — moteur du site V3.12.0 (socle fonctionnel préservé, ancrage déterministe de la couverture) */
+/* BROCÉLIANDE — moteur du site V3.11.0 (socle fonctionnel préservé, couverture immersive) */
 (() => {
   'use strict';
   const C = window.UTMB_CONFIG, I18N = window.UTMB_I18N, FLAGS = window.UTMB_FLAGS;
@@ -310,23 +310,31 @@
     if (target) startChrono(target);
   }
 
-  /* ---------- Couverture V3.12 : le placement ne dépend plus du Sheet ---------- */
-  function initCoverAnchors() {
+  function renderCoverSettings() {
     const cover = $('#bookCover');
     if (!cover) return;
-    /* Les anciennes valeurs injectées depuis Google Sheets utilisaient le viewport
-       et pouvaient survivre à un rafraîchissement de données. On les neutralise :
-       les trois profils validés vivent désormais dans le canevas de index.html. */
-    [
-      '--cover-zoom','--cover-zoom-mobile',
-      '--cover-title-x','--cover-title-y','--cover-title-x-mobile','--cover-title-y-mobile',
-      '--cover-title-size','--cover-title-size-mobile',
-      '--cover-image-x','--cover-image-y','--cover-image-x-mobile','--cover-image-y-mobile',
-      '--cover-countdown-x','--cover-countdown-x-mobile',
-      '--cover-countdown-bottom','--cover-countdown-bottom-mobile',
-      '--cover-countdown-scale','--cover-countdown-scale-mobile'
-    ].forEach(prop => cover.style.removeProperty(prop));
-    requestAnimationFrame(ajusterInscriptionCouverture);
+
+    /*
+      V3.13 — les coordonnées sont figées dans le canevas de l'image et ne sont
+      plus pilotées par Google Sheets. Le choix du profil reste purement responsive,
+      tandis que l'image, l'inscription et le chrono partagent le même transform.
+    */
+    const profiles = C.cover || {};
+    const profile = innerWidth <= 600 ? profiles.mobile : innerWidth <= 1024 ? profiles.tablet : profiles.desktop;
+    if (!profile) return;
+    const setPercent = (name, value) => Number.isFinite(Number(value)) && cover.style.setProperty(name, Number(value) + '%');
+    const setCqw = (name, value) => Number.isFinite(Number(value)) && cover.style.setProperty(name, Number(value) + 'cqw');
+
+    cover.style.setProperty('--cover-zoom', Math.max(1, Number(profiles.zoom) || 1));
+    setPercent('--cover-focus-x', profile.focusX);
+    setPercent('--cover-title-x', profile.titleX);
+    setPercent('--cover-title-y', profile.titleY);
+    setCqw('--cover-title-size', profile.titleSizeCqw);
+    setPercent('--cover-countdown-x', profile.countdownX);
+    setPercent('--cover-countdown-y', profile.countdownY);
+    setCqw('--cover-countdown-width', profile.countdownWidthCqw);
+
+    requestAnimationFrame(() => appliquerTypographieStudio());
   }
 
   /* ---------- Studio : tailles de TOUS les textes, sans modifier le rendu à 100 % ---------- */
@@ -371,23 +379,12 @@
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
-  function ajusterInscriptionCouverture() {
+  function ajusterInscriptionCouverturePc() {
+    /* La taille est exprimée en cqw : aucune correction en pixels ne doit rompre l'ancrage. */
     const el = document.querySelector('.cover-inscription-localized');
-    if (!el) return;
-    /* Le profil fixe la taille de référence en cqw. Seule une langue réellement
-       trop longue est réduite dans la même zone, sans déplacer son centre. */
-    el.style.setProperty('--cover-title-fit', '1');
-    const disponible = Math.max(1, el.clientWidth);
-    const plage = document.createRange();
-    plage.selectNodeContents(el);
-    const largeur = plage.getBoundingClientRect().width;
-    const facteur = largeur > disponible ? Math.max(.72, disponible / largeur * .98) : 1;
-    el.style.setProperty('--cover-title-fit', facteur.toFixed(4));
+    if (el) el.style.removeProperty('font-size');
   }
-  function programmerTypographie() {
-    clearTimeout(fontResizeTimer);
-    fontResizeTimer = setTimeout(() => { appliquerTypographieStudio(); ajusterInscriptionCouverture(); }, 120);
-  }
+  function programmerTypographie() { clearTimeout(fontResizeTimer); fontResizeTimer = setTimeout(() => { appliquerTypographieStudio(); ajusterInscriptionCouverturePc(); renderCoverSettings(); }, 120); }
 
   function renderHero() {
     const p = DATA.parametres;
@@ -928,9 +925,9 @@
       if (sig === DATA_SIG && !force) return false;
       if (maj && formulaireEnCours()) return false;    // l'invité remplit un formulaire : on ne touche à rien
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
-    initCoverAnchors(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
+    renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    appliquerTypographieStudio(); ajusterInscriptionCouverture();
+    appliquerTypographieStudio(); ajusterInscriptionCouverturePc();
     document.body.classList.remove('chargement');
     return true;
   }
@@ -1062,8 +1059,6 @@
       scrollTo(0, 0);
     }
     applyStaticI18n();
-    initCoverAnchors();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterInscriptionCouverture).catch(() => {});
     renderHeroInstant();                              // titres + compte à rebours tout de suite
     initInstall(); initLightbox(); initAnchors(); initCoachToggle();
     const mobileQuery = matchMedia('(max-width:600px)');

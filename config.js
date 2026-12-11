@@ -1,18 +1,35 @@
 /* =========================================================
    UTMB – Ultra Trail du Mariage Bossi — config.js
-   Tes clés sont dans cles.js (jamais livré). Les contenus du Sheet
-   (onglet Parametres) priment sur les valeurs ci-dessous, sauf le placement
-   du titre et du chrono de couverture, figé dans index.html depuis la V3.12.0.
+   Tes clés sont dans cles.js (jamais livré). Les réglages du Sheet
+   (onglet Parametres) priment sur les valeurs ci-dessous.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.12.0",
+  version: "3.13.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
 
-  /* Couverture V3.12 : les positions et proportions validées sont ancrées
-     aux deux images source dans index.html. Aucun réglage de placement du
-     Google Sheet n'est lu pour le titre ou le chronomètre. */
+  /*
+     Couverture V3.13 : profils figés dans le référentiel de l'image source.
+     Image, inscription et chrono appartiennent au même canevas et subissent donc
+     strictement la même transformation. Les anciens réglages de position/zoom du
+     Google Sheet sont volontairement ignorés ; les traductions restent dynamiques.
+  */
+  cover: {
+    zoom: 1,
+    desktop: {
+      focusX: 53.6, titleX: 53.6, titleY: 67.4, titleSizeCqw: 1.875,
+      countdownX: 53.6, countdownY: 82.7, countdownWidthCqw: 26.6
+    },
+    tablet: {
+      focusX: 52.8, titleX: 52.8, titleY: 67.2, titleSizeCqw: 1.865,
+      countdownX: 52.8, countdownY: 82.0, countdownWidthCqw: 26.6
+    },
+    mobile: {
+      focusX: 52.6, titleX: 52.6, titleY: 62.4, titleSizeCqw: 2.05,
+      countdownX: 52.6, countdownY: 80.9, countdownWidthCqw: 49.8
+    }
+  },
 
   apiUrl: (window.UTMB_CLES && window.UTMB_CLES.apiUrl) || "",
   accessCodeHash: (window.UTMB_CLES && window.UTMB_CLES.accessCodeHash) || "",
@@ -66,6 +83,24 @@ window.UTMB_CONFIG = {
       message_accueil: "Des légendes de Brocéliande au Domaine des Hayes, suivez une course pas tout à fait comme les autres : les ravitos se débloquent, le dossard est personnel et l’arrivée se fête en grand.",
       date_limite_reponse: "[à compléter]",
       carte_zoom_etape: 12.1,
+      couverture_zoom: 1,
+      couverture_zoom_mobile: 1,
+      couverture_texte_position_h: 52.5,
+      couverture_texte_position_v: 67.5,
+      couverture_texte_position_h_mobile: 52.5,
+      couverture_texte_position_v_mobile: 74,
+      couverture_texte_taille: 22,
+      couverture_texte_taille_mobile: 16,
+      couverture_image_position_h: 50,
+      couverture_image_position_v: 50,
+      couverture_image_position_h_mobile: 50,
+      couverture_image_position_v_mobile: 50,
+      compte_rebours_position_h: 50,
+      compte_rebours_position_v: 16,
+      compte_rebours_echelle: 100,
+      compte_rebours_position_h_mobile: 50,
+      compte_rebours_position_v_mobile: 11.52,
+      compte_rebours_echelle_mobile: 100
     },
     etapes: [
       { id:"etape-1", ordre:1, cp:"Départ", lieu:"Domaine des Hayes", km:0, altitude:82, titre:"Le Départ", sous_titre:"Entrée dans la légende", type:"texte", statut:"ouvert", indice:"", lat:47.9820, lng:-2.0500,
