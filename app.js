@@ -1,4 +1,4 @@
-/* BROCÉLIANDE — moteur du site V3.12.0 (socle fonctionnel préservé, ancrages de couverture stabilisés) */
+/* BROCÉLIANDE — moteur du site V3.12.0 (socle fonctionnel préservé, ancrage déterministe de la couverture) */
 (() => {
   'use strict';
   const C = window.UTMB_CONFIG, I18N = window.UTMB_I18N, FLAGS = window.UTMB_FLAGS;
@@ -310,49 +310,23 @@
     if (target) startChrono(target);
   }
 
-  function renderCoverSettings() {
-    const p = DATA.parametres || {}, cfg = C.cover || {};
-    const clampZoom = (value, fallback) => {
-      const parsed = num(value), base = num(fallback);
-      return Math.min(1.35, Math.max(.75, parsed === null ? (base === null ? 1 : base) : parsed));
-    };
+  /* ---------- Couverture V3.12 : le placement ne dépend plus du Sheet ---------- */
+  function initCoverAnchors() {
     const cover = $('#bookCover');
     if (!cover) return;
-    cover.style.setProperty('--cover-zoom', clampZoom(p.couverture_zoom, cfg.zoom));
-    cover.style.setProperty('--cover-zoom-mobile', clampZoom(p.couverture_zoom_mobile, cfg.zoomMobile ?? cfg.zoom));
-    const clampPosition = (value, fallback) => {
-      const parsed = num(value), base = num(fallback);
-      return Math.min(100, Math.max(0, parsed === null ? (base === null ? 50 : base) : parsed));
-    };
-    cover.style.setProperty('--cover-title-x', clampPosition(p.couverture_texte_position_h, cfg.titleX) + '%');
-    cover.style.setProperty('--cover-title-y', clampPosition(p.couverture_texte_position_v, cfg.titleY) + '%');
-    cover.style.setProperty('--cover-title-x-tablet', clampPosition(p.couverture_texte_position_h_tablette, cfg.titleXTablet ?? cfg.titleX) + '%');
-    cover.style.setProperty('--cover-title-y-tablet', clampPosition(p.couverture_texte_position_v_tablette, cfg.titleYTablet ?? cfg.titleY) + '%');
-    cover.style.setProperty('--cover-title-x-mobile', clampPosition(p.couverture_texte_position_h_mobile, cfg.titleXMobile ?? cfg.titleX) + '%');
-    cover.style.setProperty('--cover-title-y-mobile', clampPosition(p.couverture_texte_position_v_mobile, cfg.titleYMobile ?? cfg.titleY) + '%');
-    const clampSize = (value, fallback, min, max) => {
-      const parsed = num(value), base = num(fallback);
-      return Math.min(max, Math.max(min, parsed === null ? (base === null ? min : base) : parsed));
-    };
-    cover.style.setProperty('--cover-title-size', clampSize(p.couverture_texte_taille, cfg.titleSize, 10, 48) + 'px');
-    cover.style.setProperty('--cover-title-size-tablet', clampSize(p.couverture_texte_taille_tablette, cfg.titleSizeTablet ?? cfg.titleSize, 10, 48) + 'px');
-    cover.style.setProperty('--cover-title-size-mobile', clampSize(p.couverture_texte_taille_mobile, cfg.titleSizeMobile, 10, 36) + 'px');
-    cover.style.setProperty('--cover-image-x', clampPosition(p.couverture_image_position_h, 50) + '%');
-    cover.style.setProperty('--cover-image-y', clampPosition(p.couverture_image_position_v, 50) + '%');
-    cover.style.setProperty('--cover-image-x-mobile', clampPosition(p.couverture_image_position_h_mobile, 50) + '%');
-    cover.style.setProperty('--cover-image-y-mobile', clampPosition(p.couverture_image_position_v_mobile, 50) + '%');
-    const setPcTabletMobile = (base, css, defPc, defTablet, defMob, min, max, suffix, div, maxTablet, maxMobile) => {
-      const pc = clampSize(p[base], defPc, min, max);
-      const tablet = clampSize(p[base + '_tablette'], defTablet, min, maxTablet ?? max);
-      const mob = clampSize(p[base + '_mobile'], defMob, min, maxMobile ?? max);
-      cover.style.setProperty(css, (pc / (div || 1)) + (suffix || ''));
-      cover.style.setProperty(css + '-tablet', (tablet / (div || 1)) + (suffix || ''));
-      cover.style.setProperty(css + '-mobile', (mob / (div || 1)) + (suffix || ''));
-    };
-    setPcTabletMobile('compte_rebours_position_h', '--cover-countdown-x', cfg.countdownX ?? 53, cfg.countdownXTablet ?? 53.5, cfg.countdownXMobile ?? 55.2, 10, 90, '%', 1);
-    setPcTabletMobile('compte_rebours_position_v', '--cover-countdown-bottom', cfg.countdownBottom ?? 48.8, cfg.countdownBottomTablet ?? 85.1, cfg.countdownBottomMobile ?? 139.8, 0, 220, 'px', 1, 220, 180);
-    setPcTabletMobile('compte_rebours_echelle', '--cover-countdown-scale', cfg.countdownScale ?? 100, cfg.countdownScaleTablet ?? 81, cfg.countdownScaleMobile ?? 83, 70, 135, '', 100, 135, 125);
-    requestAnimationFrame(() => { appliquerTypographieStudio(); ajusterInscriptionCouverturePc(); });
+    /* Les anciennes valeurs injectées depuis Google Sheets utilisaient le viewport
+       et pouvaient survivre à un rafraîchissement de données. On les neutralise :
+       les trois profils validés vivent désormais dans le canevas de index.html. */
+    [
+      '--cover-zoom','--cover-zoom-mobile',
+      '--cover-title-x','--cover-title-y','--cover-title-x-mobile','--cover-title-y-mobile',
+      '--cover-title-size','--cover-title-size-mobile',
+      '--cover-image-x','--cover-image-y','--cover-image-x-mobile','--cover-image-y-mobile',
+      '--cover-countdown-x','--cover-countdown-x-mobile',
+      '--cover-countdown-bottom','--cover-countdown-bottom-mobile',
+      '--cover-countdown-scale','--cover-countdown-scale-mobile'
+    ].forEach(prop => cover.style.removeProperty(prop));
+    requestAnimationFrame(ajusterInscriptionCouverture);
   }
 
   /* ---------- Studio : tailles de TOUS les textes, sans modifier le rendu à 100 % ---------- */
@@ -387,7 +361,7 @@
   function appliquerTypographieStudio() {
     if (!DATA) return;
     const selecteur = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,a,button,label,input,select,textarea,legend,small,strong,em,span';
-    const els = [...document.querySelectorAll(selecteur)].filter(el => !el.closest('script,style,svg') && (el.textContent || el.matches('input,select,textarea')));
+    const els = [...document.querySelectorAll(selecteur)].filter(el => !el.closest('script,style,svg,#bookCover') && (el.textContent || el.matches('input,select,textarea')));
     els.forEach(el => { if (!FONT_ORIG.has(el)) FONT_ORIG.set(el, el.style.fontSize || ''); el.style.fontSize = FONT_ORIG.get(el); el.classList.remove('font-studio-scaled'); });
     const bp = typoBreakpoint(), global = typoValeur('global', bp) / 100;
     const mesures = els.map(el => {
@@ -397,19 +371,23 @@
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
-  function ajusterInscriptionCouverturePc() {
-    if (innerWidth <= 600) return;
-    const el = document.querySelector('.cover-inscription-localized'); if (!el) return;
-    el.style.maxWidth = 'none';
-    const style = getComputedStyle(el), disponible = Math.max(320, el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
-    const plage = document.createRange(); plage.selectNodeContents(el);
+  function ajusterInscriptionCouverture() {
+    const el = document.querySelector('.cover-inscription-localized');
+    if (!el) return;
+    /* Le profil fixe la taille de référence en cqw. Seule une langue réellement
+       trop longue est réduite dans la même zone, sans déplacer son centre. */
+    el.style.setProperty('--cover-title-fit', '1');
+    const disponible = Math.max(1, el.clientWidth);
+    const plage = document.createRange();
+    plage.selectNodeContents(el);
     const largeur = plage.getBoundingClientRect().width;
-    if (largeur > disponible) {
-      const actuel = parseFloat(getComputedStyle(el).fontSize) || 22;
-      el.style.fontSize = Math.max(10, actuel * disponible / largeur * .98).toFixed(2) + 'px';
-    }
+    const facteur = largeur > disponible ? Math.max(.72, disponible / largeur * .98) : 1;
+    el.style.setProperty('--cover-title-fit', facteur.toFixed(4));
   }
-  function programmerTypographie() { clearTimeout(fontResizeTimer); fontResizeTimer = setTimeout(() => { appliquerTypographieStudio(); ajusterInscriptionCouverturePc(); }, 120); }
+  function programmerTypographie() {
+    clearTimeout(fontResizeTimer);
+    fontResizeTimer = setTimeout(() => { appliquerTypographieStudio(); ajusterInscriptionCouverture(); }, 120);
+  }
 
   function renderHero() {
     const p = DATA.parametres;
@@ -950,9 +928,9 @@
       if (sig === DATA_SIG && !force) return false;
       if (maj && formulaireEnCours()) return false;    // l'invité remplit un formulaire : on ne touche à rien
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
-    renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
+    initCoverAnchors(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    appliquerTypographieStudio(); ajusterInscriptionCouverturePc();
+    appliquerTypographieStudio(); ajusterInscriptionCouverture();
     document.body.classList.remove('chargement');
     return true;
   }
@@ -1084,6 +1062,8 @@
       scrollTo(0, 0);
     }
     applyStaticI18n();
+    initCoverAnchors();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterInscriptionCouverture).catch(() => {});
     renderHeroInstant();                              // titres + compte à rebours tout de suite
     initInstall(); initLightbox(); initAnchors(); initCoachToggle();
     const mobileQuery = matchMedia('(max-width:600px)');

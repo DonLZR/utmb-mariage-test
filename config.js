@@ -1,7 +1,8 @@
 /* =========================================================
    UTMB – Ultra Trail du Mariage Bossi — config.js
-   Tes clés sont dans cles.js (jamais livré). Les réglages du Sheet
-   (onglet Parametres) priment sur les valeurs ci-dessous.
+   Tes clés sont dans cles.js (jamais livré). Les contenus du Sheet
+   (onglet Parametres) priment sur les valeurs ci-dessous, sauf le placement
+   du titre et du chrono de couverture, figé dans index.html depuis la V3.12.0.
    ========================================================= */
 window.UTMB_CONFIG = {
   version: "3.12.0",
@@ -9,19 +10,9 @@ window.UTMB_CONFIG = {
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
 
-  /* Couverture : valeurs de repli si les clés Google Sheet sont absentes.
-     1 = rendu validé ; plages appliquées par app.js : 0.75 à 1.35. */
-  cover: {
-    zoom: 1, zoomMobile: 1,
-    titleX: 53.6, titleY: 68.5,
-    titleXTablet: 52.8, titleYTablet: 67.2,
-    titleXMobile: 56.3, titleYMobile: 62.4,
-    titleSize: 27, titleSizeTablet: 22, titleSizeMobile: 13,
-    countdownX: 53, countdownBottom: 48.8, countdownScale: 100,
-    countdownXTablet: 53.5, countdownBottomTablet: 85.1, countdownScaleTablet: 81,
-    countdownXMobile: 55.2, countdownBottomMobile: 139.8, countdownScaleMobile: 83,
-    imageX: 50, imageY: 50, imageXMobile: 50, imageYMobile: 50
-  },
+  /* Couverture V3.12 : les positions et proportions validées sont ancrées
+     aux deux images source dans index.html. Aucun réglage de placement du
+     Google Sheet n'est lu pour le titre ou le chronomètre. */
 
   apiUrl: (window.UTMB_CLES && window.UTMB_CLES.apiUrl) || "",
   accessCodeHash: (window.UTMB_CLES && window.UTMB_CLES.accessCodeHash) || "",
@@ -75,30 +66,6 @@ window.UTMB_CONFIG = {
       message_accueil: "Des légendes de Brocéliande au Domaine des Hayes, suivez une course pas tout à fait comme les autres : les ravitos se débloquent, le dossard est personnel et l’arrivée se fête en grand.",
       date_limite_reponse: "[à compléter]",
       carte_zoom_etape: 12.1,
-      couverture_zoom: 1,
-      couverture_zoom_mobile: 1,
-      couverture_texte_position_h: 53.6,
-      couverture_texte_position_v: 68.5,
-      couverture_texte_taille: 27,
-      couverture_texte_position_h_tablette: 52.8,
-      couverture_texte_position_v_tablette: 67.2,
-      couverture_texte_taille_tablette: 22,
-      couverture_texte_position_h_mobile: 56.3,
-      couverture_texte_position_v_mobile: 62.4,
-      couverture_texte_taille_mobile: 13,
-      couverture_image_position_h: 50,
-      couverture_image_position_v: 50,
-      couverture_image_position_h_mobile: 50,
-      couverture_image_position_v_mobile: 50,
-      compte_rebours_position_h: 53,
-      compte_rebours_position_v: 48.8,
-      compte_rebours_echelle: 100,
-      compte_rebours_position_h_tablette: 53.5,
-      compte_rebours_position_v_tablette: 85.1,
-      compte_rebours_echelle_tablette: 81,
-      compte_rebours_position_h_mobile: 55.2,
-      compte_rebours_position_v_mobile: 139.8,
-      compte_rebours_echelle_mobile: 83
     },
     etapes: [
       { id:"etape-1", ordre:1, cp:"Départ", lieu:"Domaine des Hayes", km:0, altitude:82, titre:"Le Départ", sous_titre:"Entrée dans la légende", type:"texte", statut:"ouvert", indice:"", lat:47.9820, lng:-2.0500,
