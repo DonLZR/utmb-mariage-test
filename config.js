@@ -2,36 +2,37 @@
    UTMB – Ultra Trail du Mariage Bossi — config.js
    Tes clés sont dans cles.js (jamais livré). Les réglages du Sheet
    priment sur le contenu éditorial, mais PAS sur la géométrie de couverture
-   V3.13.1 : accueil, inscription et chrono sont pilotés par coverAnchors.
+   V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.13.1",
+  version: "3.14.1",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
 
-  /* V3.13.1 — modèle ancré définitif, indépendant de Google Sheets.
-     Toutes les positions sont exprimées dans le repère de l'image de couverture.
-     countdownWidth est en pixels : tailles V3.13.0 conservées sur PC/tablette.
-     frameZoom reste >= 1.01 afin de garantir l'absence de bandes noires. */
+  /* V3.14.0 — couverture ancrée sur l'image, un profil par visuel.
+     paysage  = cover-main-v333.png (PC, tablette paysage, mobile tenu en paysage)
+     portrait = Accueil_Mobile_Reference_V2.0.jpg (mobile, tablette tenue en portrait)
+     Toutes les valeurs sont en % de l'IMAGE (et non de l'écran) :
+       frameZoom        zoom du visuel (1.01 à 1.35 ; >= 1.01 = jamais de bande noire)
+       frameX / frameY  recadrage du visuel (45 à 55 ; 50 = centré)
+       titleX / titleY  centre de « Entrez dans la légende »
+       titleSize        taille du texte en % de la largeur de l'image
+       countdownX / Y   centre du chrono
+       countdownWidth   largeur du chrono en % de la largeur de l'image (tout le chrono suit)
+     Pour régler visuellement : ouvrir le site avec ?reglage=1, puis « Copier pour config.js ». */
   coverAnchors: {
-    desktop: {
+    paysage: {
       imageRatio: 1.5, frameZoom: 1.01, frameX: 50, frameY: 50,
-      titleX: 53.6, titleY: 68.5, titleSize: 1.88, titleWidth: 72,
-      countdownX: 53, countdownY: 86.7, countdownWidth: 520
+      titleX: 53.66, titleY: 66.76, titleSize: 1.88, titleWidth: 72,
+      countdownX: 53.24, countdownY: 80.3, countdownWidth: 27
     },
-    tablet: {
-      imageRatio: 1.5, frameZoom: 1.01, frameX: 50, frameY: 50,
-      titleX: 52.8, titleY: 67.2, titleSize: 1.79, titleWidth: 78,
-      countdownX: 53.5, countdownY: 84.0, countdownWidth: 421
-    },
-    mobile: {
-      imageRatio: 0.7471, frameZoom: 1.01, frameX: 50, frameY: 50,
-      titleX: 56.3, titleY: 62.4, titleSize: 2.05, titleWidth: 55,
-      countdownX: 55.2, countdownY: 79.3, countdownWidth: 315
+    portrait: {
+      imageRatio: 0.7467, frameZoom: 1.01, frameX: 49.3, frameY: 50,
+      titleX: 54.12, titleY: 66.48, titleSize: 2.05, titleWidth: 55,
+      countdownX: 52.97, countdownY: 80.34, countdownWidth: 56.5
     }
   },
-
   apiUrl: (window.UTMB_CLES && window.UTMB_CLES.apiUrl) || "",
   accessCodeHash: (window.UTMB_CLES && window.UTMB_CLES.accessCodeHash) || "",
 
@@ -85,7 +86,7 @@ window.UTMB_CONFIG = {
       date_limite_reponse: "[à compléter]",
       carte_zoom_etape: 12.1,
       /* Clés historiques conservées pour compatibilité du jeu de démonstration.
-         Elles sont ignorées par la couverture V3.13.1 : voir coverAnchors ci-dessus. */
+         Elles sont ignorées par la couverture V3.14.0 : voir coverAnchors ci-dessus. */
       couverture_zoom: 1,
       couverture_zoom_mobile: 1,
       couverture_texte_position_h: 52.5,

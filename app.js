@@ -310,44 +310,11 @@
     if (target) startChrono(target);
   }
 
-  /* V3.13.1 — géométrie de couverture ancrée au visuel, jamais au Google Sheet. */
+  /* V3.14.0 — géométrie de couverture : source unique dans cover.js (profils paysage/portrait
+     ancrés sur l'image, valeurs dans config.js > coverAnchors). Jamais pilotée par le Google Sheet. */
   function renderCoverSettings() {
-    const cover = $('#bookCover');
-    if (!cover) return;
-    const defaults = {
-      desktop: { imageRatio:1.5, frameZoom:1.01, frameX:50, frameY:50, titleX:53.6, titleY:68.5, titleSize:1.88, titleWidth:72, countdownX:53, countdownY:86.7, countdownWidth:520 },
-      tablet:  { imageRatio:1.5, frameZoom:1.01, frameX:50, frameY:50, titleX:52.8, titleY:67.2, titleSize:1.79, titleWidth:78, countdownX:53.5, countdownY:84.0, countdownWidth:421 },
-      mobile:  { imageRatio:.7471, frameZoom:1.01, frameX:50, frameY:50, titleX:56.3, titleY:62.4, titleSize:2.05, titleWidth:55, countdownX:55.2, countdownY:79.3, countdownWidth:315 }
-    };
-    const device = innerWidth <= 600 ? 'mobile' : innerWidth <= 1024 ? 'tablet' : 'desktop';
-    const profile = Object.assign({}, defaults[device], ((C.coverAnchors || {})[device] || {}));
-    const number = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-    const percent = (value, fallback, min=0, max=100) => Math.min(max, Math.max(min, number(value, fallback)));
-    const ratio = Math.min(2.5, Math.max(.5, number(profile.imageRatio, defaults[device].imageRatio)));
-    const zoom = Math.min(1.35, Math.max(1.01, number(profile.frameZoom, 1.01)));
-    /* Le déplacement du cadre est limité à la marge réellement recadrée :
-       même après réglage, aucun bord du visuel ne peut entrer dans le viewport. */
-    const viewportW = Math.max(1, innerWidth), viewportH = Math.max(1, innerHeight);
-    const frameW = Math.max(viewportW, viewportH * ratio) * zoom;
-    const frameH = Math.max(viewportH, viewportW / ratio) * zoom;
-    const safeX = Math.max(0, (frameW - viewportW) / 2 - 1);
-    const safeY = Math.max(0, (frameH - viewportH) / 2 - 1);
-    const requestedX = percent(profile.frameX, 50, 45, 55);
-    const requestedY = percent(profile.frameY, 50, 45, 55);
-    const shiftX = ((requestedX - 50) / 5) * safeX;
-    const shiftY = ((requestedY - 50) / 5) * safeY;
-    cover.dataset.coverProfile = device;
-    cover.style.setProperty('--cover-art-ratio', ratio);
-    cover.style.setProperty('--cover-frame-zoom', zoom);
-    cover.style.setProperty('--cover-frame-x', `calc(50% + ${shiftX.toFixed(2)}px)`);
-    cover.style.setProperty('--cover-frame-y', `calc(50% + ${shiftY.toFixed(2)}px)`);
-    cover.style.setProperty('--cover-title-x', percent(profile.titleX, defaults[device].titleX) + '%');
-    cover.style.setProperty('--cover-title-y', percent(profile.titleY, defaults[device].titleY) + '%');
-    cover.style.setProperty('--cover-title-size', percent(profile.titleSize, defaults[device].titleSize, .5, 8) + 'cqw');
-    cover.style.setProperty('--cover-title-width', percent(profile.titleWidth, defaults[device].titleWidth, 20, 98) + 'cqw');
-    cover.style.setProperty('--cover-countdown-x', percent(profile.countdownX, defaults[device].countdownX) + '%');
-    cover.style.setProperty('--cover-countdown-y', percent(profile.countdownY, defaults[device].countdownY) + '%');
-    cover.style.setProperty('--cover-countdown-width', percent(profile.countdownWidth, defaults[device].countdownWidth, 220, 620) + 'px');
+    const g = window.BroceliandeCover && window.BroceliandeCover.geometrie;
+    if (g) g.appliquer();
   }
 
   /* ---------- Studio : tailles de TOUS les textes, sans modifier le rendu à 100 % ---------- */

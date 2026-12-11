@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.13.1">
+  <link rel="stylesheet" href="style.css?v=3.14.1">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -223,8 +223,8 @@
     }
   </style>
 
-  <!-- V3.13.1 — retour au cadrage plein écran + modèle ancré robuste.
-       Les valeurs sont centralisées dans config.js > coverAnchors. -->
+  <!-- V3.14.0 — cadrage plein écran + modèle ancré sur l'image (profils paysage/portrait).
+       Les valeurs sont centralisées dans config.js > coverAnchors ; réglage visuel : ?reglage=1 -->
   <style id="cover-anchored-v3131">
     html,body{width:100%;max-width:100%;overflow-x:hidden}
     body.book-closed{margin:0!important;background:#03100b!important}
@@ -270,21 +270,25 @@
       line-height:1!important;white-space:nowrap!important;overflow:visible!important;
       filter:drop-shadow(0 1px 0 rgba(44,25,8,.78))!important;
     }
+    /* V3.14.0 — chrono ancré : sa largeur est un % de l'image et TOUT le bloc
+       (textes, marges, arrondis) est proportionnel à cette largeur. */
     .cover-countdown{
+      --cc-w:min(var(--cover-countdown-width,27cqw),calc(100vw - 1rem));
       position:absolute!important;z-index:4!important;left:var(--cover-countdown-x,53%)!important;top:var(--cover-countdown-y,86.7%)!important;bottom:auto!important;
-      width:min(calc(100vw - 1rem),var(--cover-countdown-width,520px))!important;max-width:none!important;box-sizing:border-box!important;
+      width:var(--cc-w)!important;max-width:none!important;box-sizing:border-box!important;
+      font-size:calc(var(--cc-w) * .0423)!important;
       transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;
-      padding:.48cqw .68cqw .54cqw!important;gap:.28cqw!important;border:1px solid rgba(227,195,123,.92)!important;
-      outline:1px solid rgba(184,139,69,.78)!important;outline-offset:3px!important;border-radius:clamp(11px,1.05cqw,17px)!important;
+      padding:.42em .6em .48em!important;gap:.25em!important;border:1px solid rgba(227,195,123,.92)!important;
+      outline:1px solid rgba(184,139,69,.78)!important;outline-offset:.14em!important;border-radius:.77em!important;
       background:linear-gradient(145deg,rgba(5,29,20,.94),rgba(12,54,39,.91))!important;
-      box-shadow:0 14px 32px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,244,208,.16)!important;
+      box-shadow:0 .6em 1.45em rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,244,208,.16)!important;
       backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
     }
-    .cover-countdown-label{font-size:clamp(6px,.48cqw,10px)!important;letter-spacing:.20em!important}
-    .cover-countdown-grid{gap:.16cqw!important}
-    .cover-countdown-grid>span{padding:.10cqw .30cqw!important}
-    .cover-countdown-grid strong{font-size:clamp(12px,1.20cqw,22px)!important}
-    .cover-countdown-grid small{font-size:clamp(6px,.44cqw,10px)!important}
+    .cover-countdown-label{font-size:max(6px,.42em)!important;letter-spacing:.20em!important}
+    .cover-countdown-grid{gap:.14em!important}
+    .cover-countdown-grid>span{padding:.09em .26em!important}
+    .cover-countdown-grid strong{font-size:1em!important}
+    .cover-countdown-grid small{font-size:max(6px,.39em)!important;margin-top:.18em!important}
     .book-cover-screen.is-opening .book-cover-art{
       transform:scale(1.48)!important;transform-origin:50% 50%!important;opacity:0!important;
       filter:brightness(.04)!important;-webkit-filter:brightness(.04)!important;
@@ -294,10 +298,6 @@
       .nav{background:#062219!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;-webkit-filter:none!important}
       .nav *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
       .cover-inscription-localized{filter:none!important;-webkit-filter:none!important}
-      .cover-countdown{padding:.75cqw 1.05cqw .85cqw!important;gap:.48cqw!important;outline-offset:2px!important}
-      .cover-countdown-label{font-size:clamp(6px,.90cqw,8px)!important}
-      .cover-countdown-grid strong{font-size:clamp(12px,2.15cqw,17px)!important}
-      .cover-countdown-grid small{font-size:clamp(6px,.82cqw,8px)!important}
     }
     @media(prefers-reduced-motion:reduce){.book-cover-visual{transition:none!important}}
   </style>
@@ -340,7 +340,7 @@
       <span class="book-cover-art">
         <span class="book-cover-visual">
           <picture class="book-cover-picture" aria-hidden="true">
-            <source media="(max-width: 600px)" srcset="assets/cover/Accueil_Mobile_Reference_V2.0.jpg">
+            <source media="(orientation: portrait)" srcset="assets/cover/Accueil_Mobile_Reference_V2.0.jpg">
              <img src="assets/cover/cover-main-v333.png" width="1536" height="1024" alt="" decoding="sync" fetchpriority="high">
           </picture>
           <span class="cover-inscription-localized" data-i18n="cover_enter">ENTREZ DANS LA LÉGENDE</span>
@@ -522,10 +522,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.13.1"></script>
-  <script src="config.js?v=3.13.1"></script>
-  <script src="i18n.js?v=3.13.1"></script>
-  <script src="cover.js?v=3.13.1"></script>
-  <script src="app.js?v=3.13.1"></script>
+  <script src="cles.js?v=3.14.1"></script>
+  <script src="config.js?v=3.14.1"></script>
+  <script src="i18n.js?v=3.14.1"></script>
+  <script src="cover.js?v=3.14.1"></script>
+  <script src="app.js?v=3.14.1"></script>
 </body>
 </html>
