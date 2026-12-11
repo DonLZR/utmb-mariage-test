@@ -310,31 +310,44 @@
     if (target) startChrono(target);
   }
 
+  /* V3.13.1 — géométrie de couverture ancrée au visuel, jamais au Google Sheet. */
   function renderCoverSettings() {
     const cover = $('#bookCover');
     if (!cover) return;
-
-    /*
-      V3.13 — les coordonnées sont figées dans le canevas de l'image et ne sont
-      plus pilotées par Google Sheets. Le choix du profil reste purement responsive,
-      tandis que l'image, l'inscription et le chrono partagent le même transform.
-    */
-    const profiles = C.cover || {};
-    const profile = innerWidth <= 600 ? profiles.mobile : innerWidth <= 1024 ? profiles.tablet : profiles.desktop;
-    if (!profile) return;
-    const setPercent = (name, value) => Number.isFinite(Number(value)) && cover.style.setProperty(name, Number(value) + '%');
-    const setCqw = (name, value) => Number.isFinite(Number(value)) && cover.style.setProperty(name, Number(value) + 'cqw');
-
-    cover.style.setProperty('--cover-zoom', Math.max(1, Number(profiles.zoom) || 1));
-    setPercent('--cover-focus-x', profile.focusX);
-    setPercent('--cover-title-x', profile.titleX);
-    setPercent('--cover-title-y', profile.titleY);
-    setCqw('--cover-title-size', profile.titleSizeCqw);
-    setPercent('--cover-countdown-x', profile.countdownX);
-    setPercent('--cover-countdown-y', profile.countdownY);
-    setCqw('--cover-countdown-width', profile.countdownWidthCqw);
-
-    requestAnimationFrame(() => appliquerTypographieStudio());
+    const defaults = {
+      desktop: { imageRatio:1.5, frameZoom:1.01, frameX:50, frameY:50, titleX:53.6, titleY:68.5, titleSize:1.88, titleWidth:72, countdownX:53, countdownY:86.7, countdownWidth:520 },
+      tablet:  { imageRatio:1.5, frameZoom:1.01, frameX:50, frameY:50, titleX:52.8, titleY:67.2, titleSize:1.79, titleWidth:78, countdownX:53.5, countdownY:84.0, countdownWidth:421 },
+      mobile:  { imageRatio:.7471, frameZoom:1.01, frameX:50, frameY:50, titleX:56.3, titleY:62.4, titleSize:2.05, titleWidth:55, countdownX:55.2, countdownY:79.3, countdownWidth:315 }
+    };
+    const device = innerWidth <= 600 ? 'mobile' : innerWidth <= 1024 ? 'tablet' : 'desktop';
+    const profile = Object.assign({}, defaults[device], ((C.coverAnchors || {})[device] || {}));
+    const number = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const percent = (value, fallback, min=0, max=100) => Math.min(max, Math.max(min, number(value, fallback)));
+    const ratio = Math.min(2.5, Math.max(.5, number(profile.imageRatio, defaults[device].imageRatio)));
+    const zoom = Math.min(1.35, Math.max(1.01, number(profile.frameZoom, 1.01)));
+    /* Le déplacement du cadre est limité à la marge réellement recadrée :
+       même après réglage, aucun bord du visuel ne peut entrer dans le viewport. */
+    const viewportW = Math.max(1, innerWidth), viewportH = Math.max(1, innerHeight);
+    const frameW = Math.max(viewportW, viewportH * ratio) * zoom;
+    const frameH = Math.max(viewportH, viewportW / ratio) * zoom;
+    const safeX = Math.max(0, (frameW - viewportW) / 2 - 1);
+    const safeY = Math.max(0, (frameH - viewportH) / 2 - 1);
+    const requestedX = percent(profile.frameX, 50, 45, 55);
+    const requestedY = percent(profile.frameY, 50, 45, 55);
+    const shiftX = ((requestedX - 50) / 5) * safeX;
+    const shiftY = ((requestedY - 50) / 5) * safeY;
+    cover.dataset.coverProfile = device;
+    cover.style.setProperty('--cover-art-ratio', ratio);
+    cover.style.setProperty('--cover-frame-zoom', zoom);
+    cover.style.setProperty('--cover-frame-x', `calc(50% + ${shiftX.toFixed(2)}px)`);
+    cover.style.setProperty('--cover-frame-y', `calc(50% + ${shiftY.toFixed(2)}px)`);
+    cover.style.setProperty('--cover-title-x', percent(profile.titleX, defaults[device].titleX) + '%');
+    cover.style.setProperty('--cover-title-y', percent(profile.titleY, defaults[device].titleY) + '%');
+    cover.style.setProperty('--cover-title-size', percent(profile.titleSize, defaults[device].titleSize, .5, 8) + 'cqw');
+    cover.style.setProperty('--cover-title-width', percent(profile.titleWidth, defaults[device].titleWidth, 20, 98) + 'cqw');
+    cover.style.setProperty('--cover-countdown-x', percent(profile.countdownX, defaults[device].countdownX) + '%');
+    cover.style.setProperty('--cover-countdown-y', percent(profile.countdownY, defaults[device].countdownY) + '%');
+    cover.style.setProperty('--cover-countdown-width', percent(profile.countdownWidth, defaults[device].countdownWidth, 220, 620) + 'px');
   }
 
   /* ---------- Studio : tailles de TOUS les textes, sans modifier le rendu à 100 % ---------- */
@@ -379,12 +392,12 @@
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
-  function ajusterInscriptionCouverturePc() {
-    /* La taille est exprimée en cqw : aucune correction en pixels ne doit rompre l'ancrage. */
-    const el = document.querySelector('.cover-inscription-localized');
-    if (el) el.style.removeProperty('font-size');
+  /* Le titre et le chrono sont exclus du Studio : config.js est l'unique source de géométrie. */
+  function ajusterInscriptionCouverturePc() { /* Modèle ancré : aucun recalcul lié au viewport. */ }
+  function programmerTypographie() {
+    clearTimeout(fontResizeTimer);
+    fontResizeTimer = setTimeout(() => { renderCoverSettings(); appliquerTypographieStudio(); }, 120);
   }
-  function programmerTypographie() { clearTimeout(fontResizeTimer); fontResizeTimer = setTimeout(() => { appliquerTypographieStudio(); ajusterInscriptionCouverturePc(); renderCoverSettings(); }, 120); }
 
   function renderHero() {
     const p = DATA.parametres;

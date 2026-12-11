@@ -1,33 +1,34 @@
 /* =========================================================
    UTMB – Ultra Trail du Mariage Bossi — config.js
    Tes clés sont dans cles.js (jamais livré). Les réglages du Sheet
-   (onglet Parametres) priment sur les valeurs ci-dessous.
+   priment sur le contenu éditorial, mais PAS sur la géométrie de couverture
+   V3.13.1 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.13.0",
+  version: "3.13.1",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
 
-  /*
-     Couverture V3.13 : profils figés dans le référentiel de l'image source.
-     Image, inscription et chrono appartiennent au même canevas et subissent donc
-     strictement la même transformation. Les anciens réglages de position/zoom du
-     Google Sheet sont volontairement ignorés ; les traductions restent dynamiques.
-  */
-  cover: {
-    zoom: 1,
+  /* V3.13.1 — modèle ancré définitif, indépendant de Google Sheets.
+     Toutes les positions sont exprimées dans le repère de l'image de couverture.
+     countdownWidth est en pixels : tailles V3.13.0 conservées sur PC/tablette.
+     frameZoom reste >= 1.01 afin de garantir l'absence de bandes noires. */
+  coverAnchors: {
     desktop: {
-      focusX: 53.6, titleX: 53.6, titleY: 67.4, titleSizeCqw: 1.875,
-      countdownX: 53.6, countdownY: 82.7, countdownWidthCqw: 26.6
+      imageRatio: 1.5, frameZoom: 1.01, frameX: 50, frameY: 50,
+      titleX: 53.6, titleY: 68.5, titleSize: 1.88, titleWidth: 72,
+      countdownX: 53, countdownY: 86.7, countdownWidth: 520
     },
     tablet: {
-      focusX: 52.8, titleX: 52.8, titleY: 67.2, titleSizeCqw: 1.865,
-      countdownX: 52.8, countdownY: 82.0, countdownWidthCqw: 26.6
+      imageRatio: 1.5, frameZoom: 1.01, frameX: 50, frameY: 50,
+      titleX: 52.8, titleY: 67.2, titleSize: 1.79, titleWidth: 78,
+      countdownX: 53.5, countdownY: 84.0, countdownWidth: 421
     },
     mobile: {
-      focusX: 52.6, titleX: 52.6, titleY: 62.4, titleSizeCqw: 2.05,
-      countdownX: 52.6, countdownY: 80.9, countdownWidthCqw: 49.8
+      imageRatio: 0.7471, frameZoom: 1.01, frameX: 50, frameY: 50,
+      titleX: 56.3, titleY: 62.4, titleSize: 2.05, titleWidth: 55,
+      countdownX: 55.2, countdownY: 79.3, countdownWidth: 315
     }
   },
 
@@ -83,6 +84,8 @@ window.UTMB_CONFIG = {
       message_accueil: "Des légendes de Brocéliande au Domaine des Hayes, suivez une course pas tout à fait comme les autres : les ravitos se débloquent, le dossard est personnel et l’arrivée se fête en grand.",
       date_limite_reponse: "[à compléter]",
       carte_zoom_etape: 12.1,
+      /* Clés historiques conservées pour compatibilité du jeu de démonstration.
+         Elles sont ignorées par la couverture V3.13.1 : voir coverAnchors ci-dessus. */
       couverture_zoom: 1,
       couverture_zoom_mobile: 1,
       couverture_texte_position_h: 52.5,

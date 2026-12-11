@@ -23,19 +23,29 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.13.0">
+  <link rel="stylesheet" href="style.css?v=3.13.1">
 
-  <!-- V3.13.0 — composition de couverture solidaire : image, inscription et chrono -->
-  <style id="cover-v313">
+  <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
+  <style id="cover-v350">
     .book-cover-screen {
       --cover-zoom: 1;
-      --cover-focus-x: 53.6%;
-      --cover-title-x: 53.6%;
-      --cover-title-y: 67.4%;
-      --cover-title-size: 1.875cqw;
-      --cover-countdown-x: 53.6%;
-      --cover-countdown-y: 82.7%;
-      --cover-countdown-width: 26.6cqw;
+      --cover-zoom-mobile: 1;
+      --cover-title-x: 52.5%;
+      --cover-title-y: 67.5%;
+      --cover-title-x-mobile: 52.5%;
+      --cover-title-y-mobile: 74%;
+      --cover-title-size: 22px;
+      --cover-title-size-mobile: 16px;
+      --cover-image-x: 50%;
+      --cover-image-y: 50%;
+      --cover-image-x-mobile: 50%;
+      --cover-image-y-mobile: 50%;
+      --cover-countdown-x: 50%;
+      --cover-countdown-bottom: 16px;
+      --cover-countdown-scale: 1;
+      --cover-countdown-x-mobile: 50%;
+      --cover-countdown-bottom-mobile: 11.52px;
+      --cover-countdown-scale-mobile: 1;
       position: fixed;
       inset: 0;
       z-index: 40;
@@ -47,20 +57,28 @@
       overflow: hidden;
       margin: 0;
       padding: 0;
-      background: #020805;
+      background: #030906;
       perspective: 1800px;
       isolation: isolate;
       opacity: 1;
       transition: background-color .34s ease;
     }
-    .book-cover-screen::before { display: none; }
+    .book-cover-screen::before {
+      content: "";
+      position: absolute;
+      inset: -2rem;
+      z-index: -2;
+      background: url("assets/cover/cover-main-v333.png") center/cover no-repeat;
+      filter: blur(13px) brightness(.48) saturate(.82);
+      transform: scale(1.08);
+    }
     .book-cover-screen::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: -1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 48%, transparent 46%, rgba(1,10,7,.24) 100%);
+      background: radial-gradient(circle at 50% 48%, transparent 24%, rgba(1,10,7,.52) 100%);
       transition: background .7s ease;
     }
     .book-cover-hit {
@@ -81,8 +99,7 @@
     }
     .book-cover-hit:focus-visible { outline: 2px solid #d7aa5b; outline-offset: -5px; }
     .book-cover-art {
-      position: absolute;
-      inset: 0;
+      position: relative;
       display: block;
       width: 100vw;
       height: 100svh;
@@ -92,65 +109,54 @@
       padding: 0;
       overflow: hidden;
       transform-origin: 8% 50%;
+      container-type: inline-size;
       transform-style: preserve-3d;
       transition: transform .66s cubic-bezier(.16,.76,.2,1), opacity .54s ease .08s, filter .58s ease;
-      box-shadow: none;
     }
-    /*
-      Canevas paysage au ratio exact de l'image source (1536 × 1024).
-      Sa taille est le minimum nécessaire pour remplir l'écran. L'image ne reçoit
-      donc aucun zoom supplémentaire ; les trois éléments suivent le même transform.
-    */
-    .book-cover-visual {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      display: block;
-      width: max(100vw, 150svh);
-      height: max(100svh, 66.666667vw);
-      overflow: visible;
-      container-type: inline-size;
-      transform: translate(calc(0% - var(--cover-focus-x, 53.6%)), -50%) scale(var(--cover-zoom, 1));
-      transform-origin: var(--cover-focus-x, 53.6%) 50%;
-      transition: transform .3s ease;
-    }
-    .book-cover-picture,
-    .book-cover-picture img {
+    .book-cover-visual,
+    .book-cover-picture {
       position: absolute;
       inset: 0;
       display: block;
       width: 100%;
       height: 100%;
     }
+    .book-cover-visual {
+      transform: scale(var(--cover-zoom, 1));
+      transform-origin: 50% 50%;
+      transition: transform .3s ease;
+    }
     .book-cover-picture { overflow: hidden; }
     .book-cover-picture img {
+      display: block;
+      width: 100%;
+      height: 100%;
       max-width: none;
-      object-fit: fill;
-      object-position: center;
+      object-fit: cover;
+      object-position: var(--cover-image-x, 50%) var(--cover-image-y, 50%);
       transform: none;
-      filter: none !important;
-      -webkit-filter: none !important;
+      filter: none;
     }
     .cover-inscription-localized {
       position: absolute;
       z-index: 2;
-      left: var(--cover-title-x, 53.6%);
-      top: var(--cover-title-y, 67.4%);
+      left: var(--cover-title-x, 52.5%);
+      top: var(--cover-title-y, 67.5%);
       display: flex;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      width: 70cqw;
+      width: min(92vw, 1000px);
       max-width: none;
       margin: 0;
-      padding: 0;
+      padding: 0 clamp(28px, 4vw, 72px);
       overflow: visible;
       transform: translate(-50%, -50%);
       white-space: nowrap;
       text-align: center;
       pointer-events: none;
       font-family: "Cinzel Decorative", "Cinzel", Georgia, serif;
-      font-size: var(--cover-title-size, 1.875cqw) !important;
+      font-size: var(--cover-title-size, 22px);
       font-weight: 700;
       line-height: 1;
       letter-spacing: .01em;
@@ -170,86 +176,6 @@
       0%,28% { background-position: 100% 50%; }
       62%,100% { background-position: -100% 50%; }
     }
-    .cover-countdown {
-      position: absolute;
-      z-index: 5;
-      left: var(--cover-countdown-x, 53.6%);
-      top: var(--cover-countdown-y, 82.7%);
-      bottom: auto;
-      box-sizing: border-box;
-      display: grid;
-      place-items: center;
-      align-content: center;
-      gap: .42cqw;
-      width: var(--cover-countdown-width, 26.6cqw);
-      margin: 0;
-      padding: .62cqw .82cqw .68cqw;
-      border: 1px solid rgba(227,195,123,.72);
-      border-radius: 1.05cqw;
-      background: linear-gradient(145deg,rgba(5,29,20,.94),rgba(12,54,39,.90));
-      box-shadow: 0 1.05cqw 2.5cqw rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,244,208,.10);
-      color: #f1dfb1;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      transform-origin: 50% 50%;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-    /* Bordure extérieure du LAB, indépendante de la bordure interne. */
-    .cover-countdown::before {
-      content: "";
-      position: absolute;
-      inset: -.34cqw;
-      pointer-events: none;
-      border: 1px solid rgba(215,170,91,.92);
-      border-radius: 1.32cqw;
-      box-shadow: 0 0 0 1px rgba(66,42,15,.50), 0 0 .75cqw rgba(215,170,91,.16);
-    }
-    .cover-countdown[hidden] { display: none !important; }
-    .cover-countdown-label {
-      display: block;
-      width: 100%;
-      margin: 0;
-      color: #e3c37b;
-      font: 700 .53cqw/1.1 "Cormorant Garamond", Georgia, serif;
-      letter-spacing: .22em;
-      text-align: center;
-      text-transform: uppercase;
-    }
-    .cover-countdown-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
-      place-items: center;
-      gap: .18cqw;
-      width: 100%;
-      margin: 0;
-    }
-    .cover-countdown-grid > span {
-      display: grid;
-      place-items: center;
-      box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      margin: 0;
-      padding: .1cqw .28cqw;
-      border-left: 1px solid rgba(227,195,123,.22);
-      text-align: center;
-    }
-    .cover-countdown-grid > span:first-child { border-left: 0; }
-    .cover-countdown-grid strong {
-      font: 700 1.18cqw/1 "Cinzel Decorative", "Cormorant Garamond", serif;
-      color: #fff3cf;
-      text-align: center;
-      text-shadow: 0 .14cqw .5cqw rgba(0,0,0,.4);
-    }
-    .cover-countdown-grid small {
-      margin-top: .14cqw;
-      color: #d7c49a;
-      font: 600 .46cqw/1 "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif;
-      letter-spacing: .05em;
-      text-align: center;
-      text-transform: uppercase;
-    }
     .book-cover-screen.is-opening { pointer-events: none; opacity: 1; background-color: #000; }
     .book-cover-screen.is-opening::after { background: rgba(0,0,0,1); }
     .book-cover-screen.is-opening .book-cover-art {
@@ -259,84 +185,121 @@
       opacity: 0;
     }
 
-    /* Tablette paysage : même image, ancrage propre au cadrage de référence. */
-    @media (min-width: 601px) and (max-width: 1024px) {
-      .book-cover-screen {
-        --cover-focus-x: 52.8%;
-        --cover-title-x: 52.8%;
-        --cover-title-y: 67.2%;
-        --cover-title-size: 1.865cqw;
-        --cover-countdown-x: 52.8%;
-        --cover-countdown-y: 82.0%;
-        --cover-countdown-width: 26.6cqw;
-      }
-    }
-
     @media (max-width: 600px) {
-      .book-cover-screen {
-        --cover-focus-x: 52.6%;
-        --cover-title-x: 52.6%;
-        --cover-title-y: 62.4%;
-        --cover-title-size: 2.05cqw;
-        --cover-countdown-x: 52.6%;
-        --cover-countdown-y: 80.9%;
-        --cover-countdown-width: 49.8cqw;
-        padding: 0;
-        background: #020805;
-      }
-      .book-cover-screen::after { display: none; }
-      .book-cover-art {
-        width: 100vw;
-        height: 100svh;
-        aspect-ratio: auto;
-        max-width: none;
-        max-height: none;
-        overflow: hidden;
-        filter: none;
-        box-shadow: none;
-      }
-      /* Canevas portrait au ratio exact de l'image mobile (896 × 1200). */
-      .book-cover-visual {
-        width: max(100vw, 74.666667svh);
-        height: max(100svh, 133.928571vw);
-        transform: translate(calc(0% - var(--cover-focus-x, 52.6%)), -50%) scale(var(--cover-zoom, 1));
-        transform-origin: var(--cover-focus-x, 52.6%) 50%;
-      }
-      .cover-inscription-localized {
-        left: var(--cover-title-x, 52.6%);
-        top: var(--cover-title-y, 62.4%);
-        width: 54cqw;
-        padding: 0;
-        font-size: var(--cover-title-size, 2.05cqw) !important;
-        letter-spacing: 0;
-      }
-      .cover-countdown {
-        left: var(--cover-countdown-x, 52.6%);
-        top: var(--cover-countdown-y, 80.9%);
-        width: var(--cover-countdown-width, 49.8cqw);
-        padding: 1.18cqw 1.25cqw 1.28cqw;
-        border-radius: 2.15cqw;
-        gap: .72cqw;
-      }
-      .cover-countdown::before { inset: -.58cqw; border-radius: 2.7cqw; }
-      .cover-countdown-label { font-size: .96cqw; letter-spacing: .17em; }
-      .cover-countdown-grid { gap: .12cqw; }
-      .cover-countdown-grid > span { padding: .18cqw .35cqw; }
-      .cover-countdown-grid strong { font-size: 2.12cqw; }
-      .cover-countdown-grid small { margin-top: .26cqw; font-size: .86cqw; }
-      /* La bannière supérieure reste parfaitement nette sur smartphone. */
-      .nav,
-      .nav.scrolled {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-    }
+         /* Mobile : visuel vertical V2 fourni, affiché en plein écran sans déformation. */
+       .book-cover-screen {
+          padding: 0;
+          background: #020805;
+       }
+       .book-cover-screen::before { display: none; }
+       .book-cover-screen::after { background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(0,0,0,.38) 100%); }
+       .book-cover-art {
+          width: 100vw;
+          height: 100svh;
+          aspect-ratio: auto;
+          max-width: none;
+          max-height: none;
+          overflow: hidden;
+          filter: none;
+         box-shadow: none;
+       }
+       .book-cover-visual { transform: scale(var(--cover-zoom-mobile, 1)); }
+        .book-cover-picture { overflow: hidden; }
+        .book-cover-picture img { object-fit: cover; object-position: var(--cover-image-x-mobile, 50%) var(--cover-image-y-mobile, 50%); }
+       .cover-inscription-localized {
+         left: var(--cover-title-x-mobile, 57.5%);
+         top: var(--cover-title-y-mobile, 74%);
+         width: 63%;
+         max-width: none;
+         padding: 0;
+          font-size: var(--cover-title-size-mobile, 16px);
+         letter-spacing: 0;
+       }
+     }
     @media (prefers-reduced-motion: reduce) {
       .book-cover-screen, .book-cover-art, .book-cover-visual { transition: none; }
-      .cover-inscription-localized { animation: none !important; background-position: 50% 50% !important; }
       .book-cover-screen.is-opening { opacity: 0; }
       .book-cover-screen.is-opening .book-cover-art { transform: none; opacity: 1; filter: none; }
     }
+  </style>
+
+  <!-- V3.13.1 — retour au cadrage plein écran + modèle ancré robuste.
+       Les valeurs sont centralisées dans config.js > coverAnchors. -->
+  <style id="cover-anchored-v3131">
+    html,body{width:100%;max-width:100%;overflow-x:hidden}
+    body.book-closed{margin:0!important;background:#03100b!important}
+    .book-cover-screen{
+      position:fixed!important;inset:0!important;width:100%!important;max-width:100%!important;
+      height:100vh!important;height:100dvh!important;min-height:100vh!important;min-height:100dvh!important;
+      margin:0!important;padding:0!important;overflow:hidden!important;place-items:stretch!important;
+      background:#03100b!important;isolation:isolate;
+    }
+    /* Le flou de fond a été supprimé : il provoquait un voile supérieur sur iOS. */
+    .book-cover-screen::before{display:none!important;content:none!important;filter:none!important}
+    .book-cover-screen::after{
+      content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;
+      pointer-events:none!important;background:radial-gradient(circle at 50% 48%,transparent 50%,rgba(0,7,4,.18) 100%)!important;
+      filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .book-cover-hit{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;place-items:stretch!important}
+    .book-cover-art{
+      position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+      margin:0!important;padding:0!important;overflow:hidden!important;aspect-ratio:auto!important;box-shadow:none!important;
+      transform:none!important;filter:none!important;-webkit-filter:none!important;container-type:normal!important;
+    }
+    /* Le cadre dépasse toujours le viewport dans les deux axes : aucune bande noire possible. */
+    .book-cover-visual{
+      position:absolute!important;z-index:0!important;left:var(--cover-frame-x,50%)!important;top:var(--cover-frame-y,50%)!important;
+      width:max(100vw,calc(100dvh * var(--cover-art-ratio,1.5)))!important;
+      height:max(100dvh,calc(100vw / var(--cover-art-ratio,1.5)))!important;
+      max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+      transform:translate(-50%,-50%) scale(var(--cover-frame-zoom,1.01))!important;
+      transform-origin:50% 50%!important;overflow:visible!important;container-type:inline-size!important;
+      transition:transform .22s ease!important;filter:none!important;-webkit-filter:none!important;
+    }
+    .book-cover-picture{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
+    .book-cover-picture img{
+      display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+      object-fit:fill!important;object-position:center!important;transform:none!important;
+      filter:none!important;-webkit-filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .cover-inscription-localized{
+      position:absolute!important;z-index:3!important;left:var(--cover-title-x,53.6%)!important;top:var(--cover-title-y,68.5%)!important;
+      width:var(--cover-title-width,72cqw)!important;max-width:none!important;padding:0!important;margin:0!important;
+      transform:translate(-50%,-50%)!important;font-size:var(--cover-title-size,1.88cqw)!important;
+      line-height:1!important;white-space:nowrap!important;overflow:visible!important;
+      filter:drop-shadow(0 1px 0 rgba(44,25,8,.78))!important;
+    }
+    .cover-countdown{
+      position:absolute!important;z-index:4!important;left:var(--cover-countdown-x,53%)!important;top:var(--cover-countdown-y,86.7%)!important;bottom:auto!important;
+      width:min(calc(100vw - 1rem),var(--cover-countdown-width,520px))!important;max-width:none!important;box-sizing:border-box!important;
+      transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;
+      padding:.48cqw .68cqw .54cqw!important;gap:.28cqw!important;border:1px solid rgba(227,195,123,.92)!important;
+      outline:1px solid rgba(184,139,69,.78)!important;outline-offset:3px!important;border-radius:clamp(11px,1.05cqw,17px)!important;
+      background:linear-gradient(145deg,rgba(5,29,20,.94),rgba(12,54,39,.91))!important;
+      box-shadow:0 14px 32px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,244,208,.16)!important;
+      backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    }
+    .cover-countdown-label{font-size:clamp(6px,.48cqw,10px)!important;letter-spacing:.20em!important}
+    .cover-countdown-grid{gap:.16cqw!important}
+    .cover-countdown-grid>span{padding:.10cqw .30cqw!important}
+    .cover-countdown-grid strong{font-size:clamp(12px,1.20cqw,22px)!important}
+    .cover-countdown-grid small{font-size:clamp(6px,.44cqw,10px)!important}
+    .book-cover-screen.is-opening .book-cover-art{
+      transform:scale(1.48)!important;transform-origin:50% 50%!important;opacity:0!important;
+      filter:brightness(.04)!important;-webkit-filter:brightness(.04)!important;
+    }
+    @media(max-width:600px){
+      .book-cover-screen::after{background:linear-gradient(180deg,rgba(0,8,5,.03),rgba(0,8,5,.10))!important}
+      .nav{background:#062219!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;-webkit-filter:none!important}
+      .nav *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+      .cover-inscription-localized{filter:none!important;-webkit-filter:none!important}
+      .cover-countdown{padding:.75cqw 1.05cqw .85cqw!important;gap:.48cqw!important;outline-offset:2px!important}
+      .cover-countdown-label{font-size:clamp(6px,.90cqw,8px)!important}
+      .cover-countdown-grid strong{font-size:clamp(12px,2.15cqw,17px)!important}
+      .cover-countdown-grid small{font-size:clamp(6px,.82cqw,8px)!important}
+    }
+    @media(prefers-reduced-motion:reduce){.book-cover-visual{transition:none!important}}
   </style>
 </head>
 <body class="chargement book-closed">
@@ -382,13 +345,13 @@
           </picture>
           <span class="cover-inscription-localized" data-i18n="cover_enter">ENTREZ DANS LA LÉGENDE</span>
           <span class="cover-countdown" id="coverCountdown" role="timer" aria-live="off" hidden>
-            <span class="cover-countdown-label" data-i18n="countdown_label">Avant le grand départ</span>
-            <span class="cover-countdown-grid">
-              <span><strong id="ccJ">0</strong><small data-i18n="jours">jours</small></span>
-              <span><strong id="ccH">00</strong><small data-i18n="heures">heures</small></span>
-              <span><strong id="ccM">00</strong><small data-i18n="min">min</small></span>
-              <span><strong id="ccS">00</strong><small data-i18n="sec">sec</small></span>
-            </span>
+          <span class="cover-countdown-label" data-i18n="countdown_label">Avant le grand départ</span>
+          <span class="cover-countdown-grid">
+            <span><strong id="ccJ">0</strong><small data-i18n="jours">jours</small></span>
+            <span><strong id="ccH">00</strong><small data-i18n="heures">heures</small></span>
+            <span><strong id="ccM">00</strong><small data-i18n="min">min</small></span>
+            <span><strong id="ccS">00</strong><small data-i18n="sec">sec</small></span>
+          </span>
           </span>
         </span>
         <span class="sr-only" data-i18n="cover_hint">Ouvrir le grimoire</span>
@@ -559,10 +522,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.13.0"></script>
-  <script src="config.js?v=3.13.0"></script>
-  <script src="i18n.js?v=3.13.0"></script>
-  <script src="cover.js?v=3.13.0"></script>
-  <script src="app.js?v=3.13.0"></script>
+  <script src="cles.js?v=3.13.1"></script>
+  <script src="config.js?v=3.13.1"></script>
+  <script src="i18n.js?v=3.13.1"></script>
+  <script src="cover.js?v=3.13.1"></script>
+  <script src="app.js?v=3.13.1"></script>
 </body>
 </html>
