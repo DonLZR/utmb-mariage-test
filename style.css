@@ -1924,3 +1924,43 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
   .badge-coin,.stage-head .badge-coin,.parcours-book .cp .badge-coin,
   .nav-links a .nl-badge{animation:pulse 1.8s infinite!important}
 }
+/* =====================================================================
+   V3.18.0
+   ===================================================================== */
+/* Carte : étiquette sous la pastille pour les étapes du haut (BY UTMB jamais masqué). */
+.map-pin.label-bas .map-pin-label{bottom:auto;top:calc(100% + 8px);transform:translateX(-50%) translateY(-3px)}
+.map-pin.label-bas:hover .map-pin-label,.map-pin.label-bas:focus-visible .map-pin-label,.map-pin.label-bas.active .map-pin-label{transform:translateX(-50%) translateY(0)}
+/* Dossard épinglé en biais dans le coin de la section d'inscription. */
+.stage-dossard{position:absolute;z-index:3;top:1rem;right:1.1rem;width:122px;padding:0 0 .5rem;text-align:center;pointer-events:none;
+  transform:rotate(7deg);transform-origin:70% 20%;color:#123b2b;
+  background:linear-gradient(160deg,#fcf5df,#ead7a9);border:1px solid rgba(120,84,39,.6);border-radius:6px;
+  box-shadow:0 9px 18px rgba(40,25,10,.3)}
+.stage-dossard::before,.stage-dossard::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;
+  background:#efe4c6;border:1px solid #7a5a2e;box-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
+.stage-dossard::before{left:6px}.stage-dossard::after{right:6px}
+.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 14px .36rem;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
+  font:700 .55rem/1 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.1em;border-bottom:2px solid #b88b45}
+.stage-dossard .sd-num{display:block;margin-top:.3rem;font:700 2.15rem/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#123b2b;letter-spacing:.02em}
+.stage-dossard .sd-nom{display:block;padding:.15rem .5rem 0;font:700 .5rem/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#7b5728;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.has-dossard .badge-coin,.stage.has-dossard .stage-new{display:none!important}
+@media (max-width:900px){
+  .stage.has-dossard .stage-head{padding-top:5.4rem!important}
+  .stage-dossard{width:96px;top:.7rem;right:.8rem}
+  .stage-dossard .sd-num{font-size:1.65rem}
+  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.06em;padding-inline:16px}
+}
+/* Bouton d'envoi : discret tant que les réponses obligatoires manquent, rose vif dès qu'il est prêt. */
+.form .btn-gold[type=submit]{opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
+.form .btn-gold[type=submit]{position:relative}
+.form .btn-gold[type=submit].pret{opacity:1;filter:none;color:#fff;background:linear-gradient(135deg,#de7b88,#b54a62);
+  box-shadow:0 12px 26px -10px rgba(181,74,98,.85)}
+.form .btn-gold[type=submit].pret:hover{background:linear-gradient(135deg,#e88a96,#a63f57)}
+/* Halo pulsé : opacité + échelle uniquement (léger pour le téléphone). */
+.form .btn-gold[type=submit].pret::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(222,123,136,.75);animation:btn-pret 1.8s ease-out infinite}
+@keyframes btn-pret{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.14,1.35)}}
+.form .btn-gold[type=submit]:disabled::after{animation:none;opacity:0}
+/* D+ : l'unité reste « m » même dans les lignes en capitales. */
+.dplus{text-transform:none}
+/* Pied de page : boutons Coach côte à côte. */
+.footer .coach-toggle{margin-inline:.25rem}

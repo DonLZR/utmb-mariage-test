@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.17.0)
+# BROCÉLIANDE — code complet (V3.18.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -62,6 +62,15 @@
 - Badge « Nouveau » mobile (≤ 820 px) : clignotement `pulse` comme sur PC (désactivé si « réduire les animations »), toujours un seul badge.
 - Coach (`coach.js`) : le défilement ne déplace plus Merlin et ne le fait plus partir (il repart à la fin de son animation) ; départ rapide seulement si l’invité commence à remplir un formulaire. Bulle sur une ligne (émoji compris) ; sinon 2 lignes équilibrées avec l’émoji collé au dernier mot.
 
+## 4 quater. V3.18.0
+
+- Langues : 1re ouverture du site (compteur `utmb_visites`, +1 par session) → changer de drapeau recharge sur la couverture et rejoue le prologue dans la nouvelle langue (`sessionStorage utmb_prologue_force`). Ouvertures suivantes → changement sur la page en cours : couverture sautée (`utmb_skip_cover`), position conservée. Si la couverture est encore fermée, elle reste affichée.
+- Dossard : épinglé en biais (7°) dans le coin haut droit de la section d’inscription (type `presence`), numéro + nom, mémorisé (`utmb_dossard`) ; badge « Nouveau » masqué dans cette section quand le dossard est présent ; en-tête rehaussé ≤ 900 px.
+- D+ : colonne `altitude` du Sheet affichée « 475m D+ » après le km (liste, barre de progression, sections) ; masquée si vide ou 0.
+- Carte : pastille 1 sur le symbole ▶ Départ (23,57 % / 22,17 %) ; étiquette des pastilles du haut (y < 30 %) affichée dessous pour ne pas masquer BY UTMB.
+- Formulaires : bouton d’envoi atténué tant qu’une réponse obligatoire manque, rose vif + halo pulsé (opacité/échelle) dès que tout est renseigné (`app.js > majPret`).
+- Pied de page : version retirée ; bouton « 😈 Embêter le coach » → 4 animations tirées au sort (agacé, trépigne, sursaut, boude), un message par animation (FR/IT/ES), jamais deux fois la même d’affilée, une seule à la fois.
+
 ## 5. Points ouverts
 
 - Ligne méta des étapes (`.stage-cp`) : peut tenir sur 2 lignes sur mobile (coupure entre deux mots uniquement).
@@ -96,7 +105,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.17.0">
+  <link rel="stylesheet" href="style.css?v=3.18.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -601,7 +610,7 @@
   <footer class="footer" id="footer">
     <p><strong>UTMB WEDDING SERIES</strong> · Ultra Trail du Mariage Bossi</p>
     <p class="footer-disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
-    <p class="footer-small" id="footerVersion"></p>
+    <button type="button" class="coach-toggle coach-embeter" id="coachEmbeter" hidden></button>
     <button type="button" class="coach-toggle" id="coachToggle" hidden></button>
   </footer>
 
@@ -629,12 +638,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.17.0"></script>
-  <script src="config.js?v=3.17.0"></script>
-  <script src="i18n.js?v=3.17.0"></script>
-  <script src="prologue.js?v=3.17.0"></script>
-  <script src="cover.js?v=3.17.0"></script>
-  <script src="app.js?v=3.17.0"></script>
+  <script src="cles.js?v=3.18.0"></script>
+  <script src="config.js?v=3.18.0"></script>
+  <script src="i18n.js?v=3.18.0"></script>
+  <script src="prologue.js?v=3.18.0"></script>
+  <script src="cover.js?v=3.18.0"></script>
+  <script src="app.js?v=3.18.0"></script>
 </body>
 </html>
 ~~~~
@@ -2568,6 +2577,46 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
   .badge-coin,.stage-head .badge-coin,.parcours-book .cp .badge-coin,
   .nav-links a .nl-badge{animation:pulse 1.8s infinite!important}
 }
+/* =====================================================================
+   V3.18.0
+   ===================================================================== */
+/* Carte : étiquette sous la pastille pour les étapes du haut (BY UTMB jamais masqué). */
+.map-pin.label-bas .map-pin-label{bottom:auto;top:calc(100% + 8px);transform:translateX(-50%) translateY(-3px)}
+.map-pin.label-bas:hover .map-pin-label,.map-pin.label-bas:focus-visible .map-pin-label,.map-pin.label-bas.active .map-pin-label{transform:translateX(-50%) translateY(0)}
+/* Dossard épinglé en biais dans le coin de la section d'inscription. */
+.stage-dossard{position:absolute;z-index:3;top:1rem;right:1.1rem;width:122px;padding:0 0 .5rem;text-align:center;pointer-events:none;
+  transform:rotate(7deg);transform-origin:70% 20%;color:#123b2b;
+  background:linear-gradient(160deg,#fcf5df,#ead7a9);border:1px solid rgba(120,84,39,.6);border-radius:6px;
+  box-shadow:0 9px 18px rgba(40,25,10,.3)}
+.stage-dossard::before,.stage-dossard::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;
+  background:#efe4c6;border:1px solid #7a5a2e;box-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
+.stage-dossard::before{left:6px}.stage-dossard::after{right:6px}
+.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 14px .36rem;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
+  font:700 .55rem/1 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.1em;border-bottom:2px solid #b88b45}
+.stage-dossard .sd-num{display:block;margin-top:.3rem;font:700 2.15rem/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#123b2b;letter-spacing:.02em}
+.stage-dossard .sd-nom{display:block;padding:.15rem .5rem 0;font:700 .5rem/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#7b5728;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.has-dossard .badge-coin,.stage.has-dossard .stage-new{display:none!important}
+@media (max-width:900px){
+  .stage.has-dossard .stage-head{padding-top:5.4rem!important}
+  .stage-dossard{width:96px;top:.7rem;right:.8rem}
+  .stage-dossard .sd-num{font-size:1.65rem}
+  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.06em;padding-inline:16px}
+}
+/* Bouton d'envoi : discret tant que les réponses obligatoires manquent, rose vif dès qu'il est prêt. */
+.form .btn-gold[type=submit]{opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
+.form .btn-gold[type=submit]{position:relative}
+.form .btn-gold[type=submit].pret{opacity:1;filter:none;color:#fff;background:linear-gradient(135deg,#de7b88,#b54a62);
+  box-shadow:0 12px 26px -10px rgba(181,74,98,.85)}
+.form .btn-gold[type=submit].pret:hover{background:linear-gradient(135deg,#e88a96,#a63f57)}
+/* Halo pulsé : opacité + échelle uniquement (léger pour le téléphone). */
+.form .btn-gold[type=submit].pret::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid rgba(222,123,136,.75);animation:btn-pret 1.8s ease-out infinite}
+@keyframes btn-pret{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.14,1.35)}}
+.form .btn-gold[type=submit]:disabled::after{animation:none;opacity:0}
+/* D+ : l'unité reste « m » même dans les lignes en capitales. */
+.dplus{text-transform:none}
+/* Pied de page : boutons Coach côte à côte. */
+.footer .coach-toggle{margin-inline:.25rem}
 ~~~~
 
 ### `config.js`
@@ -2580,7 +2629,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.17.0",
+  version: "3.18.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -2663,7 +2712,7 @@ window.UTMB_CONFIG = {
   parchmentMap: {
     limit: 5,
     positions: [
-      { x: 33.46, y: 31.74 },
+      { x: 23.57, y: 22.17 },   // V3.18.0 : pastille 1 sur le symbole ▶ « Départ » (étiquette affichée dessous)
       { x: 31.38, y: 47.17 },
       { x: 56.77, y: 67.48 },   // V3.16.0 : pastilles 3 et 4 inversées pour suivre le tracé en pointillés
       { x: 66.86, y: 51.27 },
@@ -2807,7 +2856,8 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       ok_matos: "N'oublie pas de vérifier ton matos ! 🎒👟🔦⛰️",
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
-    coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach"
+    coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
+    dossard_aria: "Votre dossard : n° {n}"
   },
   it: {
     _nom: "Italiano", _locale: "it-IT",
@@ -2856,7 +2906,8 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       ok_matos: "Non dimenticare di controllare l'attrezzatura! 🎒👟🔦⛰️",
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
-    coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach"
+    coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
+    dossard_aria: "Il tuo pettorale: n° {n}"
   },
   es: {
     _nom: "Español", _locale: "es-CL",
@@ -2905,7 +2956,8 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       ok_matos: "¡No olvides revisar tu equipo! 🎒👟🔦⛰️",
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
-    coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach"
+    coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
+    dossard_aria: "Tu dorsal: n.º {n}"
   }
 };
 
@@ -3167,6 +3219,7 @@ window.UTMB_FLAGS = {
   function doitJouer() {
     const p = params.get('prologue');
     if (p === '0' || params.has('reglage')) return false;
+    try { if (sessionStorage.getItem('utmb_prologue_force') === '1') return true; } catch (e) {}   // V3.18.0 — changement de langue à la 1re ouverture
     if (p === '1') return true;
     if (CFG.actif === false) return false;
     return CFG.frequence === 'toujours' || !lireVu();
@@ -3365,6 +3418,7 @@ window.UTMB_FLAGS = {
   function jouer(opts) {
     if (ouvert) return;
     opts = opts || {};
+    try { sessionStorage.removeItem('utmb_prologue_force'); } catch (e) {}
     onFin = typeof opts.onFin === 'function' ? opts.onFin : allerAuProgramme;
     injecterStyles();
     construire();
@@ -3443,7 +3497,7 @@ window.UTMB_FLAGS = {
 ### `cover.js`
 
 ~~~~javascript
-/* BROCÉLIANDE V3.16.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+/* BROCÉLIANDE V3.18.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
    V3.16.0 : ouverture = zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir
    (réglages : config.js > coverTransition).
    V3.15.0 : à l'ouverture par la couverture, le prologue de Merlin (prologue.js) s'intercale avant le Programme.
@@ -3461,6 +3515,15 @@ window.UTMB_FLAGS = {
     document.body.classList.remove('book-closed');
     return;
   }
+
+  /* V3.18.0 — changement de langue hors 1re ouverture : la couverture est sautée, on reste sur la page en cours. */
+  try {
+    if (sessionStorage.getItem('utmb_skip_cover') === '1') {
+      sessionStorage.removeItem('utmb_skip_cover');
+      cover.hidden = true;
+      document.body.classList.remove('book-closed');
+    }
+  } catch (e) {}
 
   /* ---------- Géométrie ancrée ---------- */
   const C = window.UTMB_CONFIG || {};
@@ -3637,6 +3700,15 @@ window.UTMB_FLAGS = {
   const NOUVEAU_PERSO_H = 48;                     // durée (heures) du badge « Nouveau » après un déblocage personnel
   let DATA = null, DATA_SIG = '', RAW = null, deferredInstall = null, selectedMapStage = null;
   let chronoTarget = null, chronoTimer = null, slideTimer = null;
+  /* V3.18.0 — compteur d'ouvertures du site (une par session de navigation). */
+  const VISITES_KEY = 'utmb_visites', SESSION_KEY = 'utmb_session';
+  try {
+    if (!sessionStorage.getItem(SESSION_KEY)) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      localStorage.setItem(VISITES_KEY, String((+localStorage.getItem(VISITES_KEY) || 0) + 1));
+    }
+  } catch (e) {}
+  const premiereVisite = () => { try { return (+localStorage.getItem(VISITES_KEY) || 1) <= 1; } catch (e) { return false; } };
 
   /* ---------- Langue ---------- */
   const LANGS = (C.langues || ['fr']).filter(l => I18N[l]);
@@ -3718,10 +3790,17 @@ window.UTMB_FLAGS = {
     observerCorrections();
   }
 
+  /* V3.18.0 — 1re ouverture du site : retour à la couverture, et le prologue sera rejoué dans la nouvelle langue.
+     Ouvertures suivantes : la langue change sur la page en cours (couverture sautée, position conservée). */
   function switchLang(l) {
     if (!LANGS.includes(l) || l === LANG) return;
     localStorage.setItem(LANG_KEY, l);
-    sessionStorage.setItem(SCROLL_KEY, String(scrollY));
+    const couvertureOuverte = !!document.getElementById('bookCover')?.hidden;
+    try {
+      sessionStorage.removeItem(SCROLL_KEY);
+      if (premiereVisite()) sessionStorage.setItem('utmb_prologue_force', '1');
+      else if (couvertureOuverte) { sessionStorage.setItem(SCROLL_KEY, String(scrollY)); sessionStorage.setItem('utmb_skip_cover', '1'); }
+    } catch (e) {}
     const u = new URL(location.href);
     u.searchParams.delete('lang');
     history.replaceState(null, '', u.toString());
@@ -3758,6 +3837,9 @@ window.UTMB_FLAGS = {
   const ecranW = () => Math.min(2000, Math.round((window.innerWidth || 1000) * Math.min(2, window.devicePixelRatio || 1)));
   const imgTag = (src, alt = '') => `<img src="${esc(sized(src, 700))}" alt="${esc(alt)}" loading="lazy" decoding="async" data-zoom data-full="${esc(src)}">`;
   const fmtNum = n => Number(n).toLocaleString(t('_locale'));
+  /* V3.18.0 — distance et dénivelé positif (colonne « altitude » du Sheet) ; vides = non affichés. */
+  const kmTxt = e => e && e.km !== '' && e.km != null ? 'km ' + e.km : '';
+  const dplusTxt = e => { const n = num(e && e.altitude); return n === null || n <= 0 ? '' : fmtNum(Math.round(n)) + 'm D+'; };
 
   /* Dates : « 2027-07-24 », « 2027-07-24T15:00 », « 24/07/2027 », « 24/07/2027 15:00 » → heure locale */
   function parseDate(v) {
@@ -3934,7 +4016,6 @@ window.UTMB_FLAGS = {
   }
   /* Accueil minimal, affiché avant même l'arrivée des données */
   function renderHeroInstant() {
-    $('#footerVersion').textContent = 'v' + C.version;
     const target = parseDate(C.dateMariage);
     if (target) startChrono(target);
   }
@@ -4071,7 +4152,6 @@ window.UTMB_FLAGS = {
     $('#heroLieu').textContent = p.lieu || '';
     $('#introMessage').textContent = p.message_accueil || '';
     document.title = `UTMB WEDDING SERIES — ${p.course_nom || 'BROCÉLIANDE'}`;
-    $('#footerVersion').textContent = 'v' + C.version;
 
     const target = parseDate(p.date_mariage) || parseDate(C.dateMariage);
     if (target) {
@@ -4150,11 +4230,28 @@ window.UTMB_FLAGS = {
   }
   addEventListener('resize', () => strips.forEach((st, tr) => { st.half = tr.scrollWidth / 2; }));
 
-    function hideDossard() { $('#dossard').hidden = true; }
+    function hideDossard() { $('#dossard').hidden = true; majDossardSection(); }
     function showDossard(d) {
       $('#dossard').hidden = false;
     $('#dossardNum').textContent = String(d.num).padStart(3, '0');
     $('#dossardName').textContent = d.nom;
+    majDossardSection();
+  }
+  /* V3.18.0 — dossard épinglé en biais dans le coin de la section d'inscription (mémorisé sur l'appareil). */
+  function majDossardSection() {
+    document.querySelectorAll('.stage-dossard').forEach(x => x.remove());
+    document.querySelectorAll('.stage.has-dossard').forEach(s => s.classList.remove('has-dossard'));
+    const d = lireJSON(DOSSARD_KEY, null);
+    if (!d || !d.num || !DATA) return;
+    const e = DATA.etapes.find(x => norm(x.type) === 'presence'); if (!e) return;
+    const sec = document.getElementById(e.id); if (!sec || sec.classList.contains('locked')) return;
+    const head = sec.querySelector('.stage-head'); if (!head) return;
+    const n = String(d.num).padStart(3, '0');
+    const el = document.createElement('div');
+    el.className = 'stage-dossard'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', t('dossard_aria', { n }));
+    el.innerHTML = `<span class="sd-top" aria-hidden="true">BROCÉLIANDE</span><span class="sd-num" aria-hidden="true">${esc(n)}</span>` +
+      `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
+    head.appendChild(el); sec.classList.add('has-dossard');
   }
 
   /* ---------- Installation en appli ---------- */
@@ -4215,7 +4312,7 @@ window.UTMB_FLAGS = {
     const pct = total ? Math.round(((last ? Number(last.km) || 0 : 0) / maxKm) * 100) : 0;
     setTimeout(() => $('#progressFill').style.width = Math.max(pct, open.length ? 6 : 0) + '%', 300);
     /* V3.17.0 — « km X » dans son propre bloc : passe sous « … débloqués · » sur mobile (style.css). */
-    const pt = $('#progressText'), km = last && last.km !== '' ? `km ${last.km}` : '';
+    const pt = $('#progressText'), km = last ? [kmTxt(last), dplusTxt(last)].filter(Boolean).join(' · ') : '';
     pt.textContent = t('progress', { n: open.length, t: total }) + (km ? ' · ' : '');
     if (km) { const s = document.createElement('span'); s.className = 'progress-km'; s.textContent = km; pt.appendChild(s); }
   }
@@ -4233,7 +4330,7 @@ window.UTMB_FLAGS = {
       return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-map-stage="${esc(e.id)}">
         <span class="cp-num">${i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         <span><span class="cp-title">${esc(e.titre)} ${st === 'nouveau' ? `<span class="badge badge-inline">${esc(t('nouveau'))}</span>` : ''}</span>
-        <span class="cp-meta">${esc(e.cp || '')} · ${esc(e.lieu || '')}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}</span></span>
+        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e), dplusTxt(e)].filter(Boolean).map(esc).join(' · ')}</span></span>
       </button>`;
     }).join('');
     updateMobileStageWindow(true);
@@ -4255,7 +4352,7 @@ window.UTMB_FLAGS = {
     const stages = mapStages();
     $('#mapMarkers').innerHTML = stages.map((e, i) => {
       const st = statut(e), locked = st === 'verrouille', p = parchmentPosition(e, i);
-      return `<button type="button" class="map-pin ${locked ? 'locked' : st}" style="--map-x:${p.x}%;--map-y:${p.y}%" data-map-stage="${esc(e.id)}" aria-label="${i + 1}. ${esc(e.titre)} — ${esc(e.lieu || '')}">
+      return `<button type="button" class="map-pin ${locked ? 'locked' : st}${p.y < 30 ? ' label-bas' : ''}" style="--map-x:${p.x}%;--map-y:${p.y}%" data-map-stage="${esc(e.id)}" aria-label="${i + 1}. ${esc(e.titre)} — ${esc(e.lieu || '')}">
         <span class="map-pin-core" aria-hidden="true">${i + 1}</span>
         <span class="map-pin-label">${esc(e.titre)}</span>
       </button>`;
@@ -4373,12 +4470,20 @@ window.UTMB_FLAGS = {
       else { el.classList.add('q-pleine'); flush(); }
     });
     flush();
+    majPret(f);
+  }
+  /* V3.18.0 — bouton d'envoi mis en lumière dès que toutes les réponses obligatoires sont renseignées. */
+  function majPret(f) {
+    const btn = f.querySelector('button[type=submit]'); if (!btn) return;
+    const qs = formulaires()[f.dataset.type] || [], rep = lireReponses(f);
+    const ok = qs.length > 0 && qs.every(q => !q.obligatoire || !condOk(q.si, rep) || !vide(rep[q.id]));
+    btn.classList.toggle('pret', ok);
   }
   function initForms() {
     document.querySelectorAll('form.form').forEach(f => {
       majConditions(f);
       f.addEventListener('change', () => majConditions(f));
-      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); });
+      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); majPret(f); });
       f.addEventListener('submit', submitForm);
     });
   }
@@ -4454,7 +4559,7 @@ window.UTMB_FLAGS = {
             <span class="eyebrow stage-chapter">${esc(chapterLabel(i + 3))}</span>
             <h2>${esc(e.titre)}</h2>
             ${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}
-            <div class="stage-cp">${esc(e.cp || '')}${e.lieu ? ' · ' + esc(e.lieu) : ''}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}${e.altitude ? ' · ' + esc(e.altitude) + ' m' : ''}</div>
+            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join(' · ')}</div>
           </div>
           ${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         </header>
@@ -4464,6 +4569,7 @@ window.UTMB_FLAGS = {
       </section>`;
     }).join('');
     initForms();
+    majDossardSection();
   }
 
   function hasGalerie() { return photos('galerie').length > 0; }
@@ -4724,8 +4830,13 @@ window.UTMB_FLAGS = {
     const cfg = coachCfg();
     btn.hidden = !cfg.active || matchMedia('(prefers-reduced-motion: reduce)').matches;
     btn.textContent = t(coachOff() ? 'coach_on' : 'coach_off');
+    const emb = $('#coachEmbeter');
+    if (emb) { emb.hidden = btn.hidden; emb.textContent = t('coach_embeter'); }
   }
   function initCoachToggle() {
+    /* V3.18.0 — « Embêter le coach » : une animation tirée au sort, même si Coach est masqué. */
+    const emb = $('#coachEmbeter');
+    if (emb) emb.addEventListener('click', () => { chargerCoach().then(m => m.embeter && m.embeter()).catch(() => {}); });
     const btn = $('#coachToggle'); if (!btn) return;
     btn.addEventListener('click', () => {
       if (coachOff()) {
@@ -5092,10 +5203,10 @@ window.UTMB_FLAGS = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.17.0';
+const CACHE = 'utmb-broceliande-v3.18.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.17.0', 'app.js?v=3.17.0', 'i18n.js?v=3.17.0',
-  'config.js?v=3.17.0', 'cover.js?v=3.17.0', 'prologue.js?v=3.17.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.18.0', 'app.js?v=3.18.0', 'i18n.js?v=3.18.0',
+  'config.js?v=3.18.0', 'cover.js?v=3.18.0', 'prologue.js?v=3.18.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'
@@ -5145,6 +5256,7 @@ self.addEventListener('fetch', e => {
           dossard: ['Bienvenue dans la course ! 🏅', 'Bienvenue dans la course ! Dossard n° {n} 🏅'],
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
+          embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
@@ -5153,6 +5265,7 @@ self.addEventListener('fetch', e => {
           dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n° {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
+          embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
           jumelles: ['Los tengo vigilados 👀', 'Marie y Lorenzo los están vigilando 👀', 'Busco el próximo avituallamiento… 🔭'],
@@ -5161,6 +5274,7 @@ self.addEventListener('fetch', e => {
           dossard: ['¡Bienvenidos a la carrera! 🏅', '¡Bienvenidos a la carrera! Dorsal n.º {n} 🏅'],
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
+          embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
 
@@ -5173,8 +5287,15 @@ self.addEventListener('fetch', e => {
     ravito:    { cote: 'any',    duree: 3800 },
     dossard:   { cote: 'bas',    duree: 4600 },
     deblocage: { cote: 'any',    duree: 4600 },
-    matos:     { cote: 'bas',    duree: 4200 }
+    matos:     { cote: 'bas',    duree: 4200 },
+    /* V3.18.0 — « Embêter le coach » (bouton du pied de page) : un message par animation */
+    agace:     { cote: 'any',    duree: 3400 },
+    impatient: { cote: 'gauche', duree: 3600 },
+    sursaut:   { cote: 'bas',    duree: 3600 },
+    boude:     { cote: 'any',    duree: 3900 }
   };
+  const EMBETER = ['agace', 'impatient', 'sursaut', 'boude'];          // même ordre que TXT.*.embeter
+  let dernierEmbet = -1;
   const ALEATOIRES = ['coucou', 'jumelles', 'montre', 'ravito'];
 
   let ctx = null, stage = null, anchor = null, busy = false, current = null, timer = null, lastKind = '';
@@ -5400,6 +5521,20 @@ self.addEventListener('fetch', e => {
       case 'deblocage': // pointe le contenu : penché vers l'écran + cadenas qui s'ouvre
         return img.animate([R(0), R(-lean * 0.9), R(-lean * 0.3), R(-lean * 0.9), R(0)].map(t => ({ transform: t })),
           { duration: 1700, easing: 'ease-in-out' });
+      case 'agace':    // secoue la tête, agacé
+        return img.animate([0, -7, 7, -7, 7, -5, 5, 0].map(v => ({ transform: `translateX(${v}px) rotate(${v / 3}deg)` })),
+          { duration: 750, iterations: 2, easing: 'ease-in-out' });
+      case 'impatient': // trépigne
+        return img.animate([0, -9, 0, -9, 0, -9, 0, -9, 0].map(v => ({ transform: `translateY(${v}px)` })), { duration: 1500, easing: 'ease-in-out' });
+      case 'sursaut':  // bondit de surprise
+        return img.animate([
+          { transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.08,.9)', offset: .12 },
+          { transform: 'translateY(-58px) scale(.94,1.07)', offset: .38 }, { transform: 'translateY(0) scale(1.08,.9)', offset: .7 },
+          { transform: 'translateY(0) scale(1,1)' }], { duration: 1100, easing: 'ease-in-out' });
+      case 'boude':    // tourne le dos, vexé, puis revient
+        return img.animate([
+          { transform: 'scaleX(1)' }, { transform: 'scaleX(-1)', offset: .15 }, { transform: 'scaleX(-1) rotate(4deg)', offset: .45 },
+          { transform: 'scaleX(-1) rotate(-2deg)', offset: .8 }, { transform: 'scaleX(1)' }], { duration: 2300, easing: 'ease-in-out' });
       case 'matos':    // fouille son sac : petites secousses
         return img.animate([R(0), R(3), R(-3), R(3), R(-3), R(0)].map(t => ({ transform: t })), { duration: 1400, easing: 'ease-in-out', delay: 300 });
     }
@@ -5433,6 +5568,7 @@ self.addEventListener('fetch', e => {
   async function jouer(kind, texte, opts) {
     if (busy) {
       if (!(opts && opts.prioritaire)) return false;
+      if (current && EMBETER.includes(current.kind) && EMBETER.includes(kind)) return false;   // clics répétés : une seule à la fois
       if (current && ALEATOIRES.includes(current.kind)) await partir(true);   // un événement interrompt une apparition aléatoire
       while (busy) await attendre(150);                                       // …mais attend la fin d'un autre événement
     }
@@ -5526,6 +5662,12 @@ self.addEventListener('fetch', e => {
     },
     /* Bouton du pied de page : réactivation = coucou immédiat */
     coucou() { return jouer('coucou', pick(T().coucou), { force: true, prioritaire: true }); },
+    /* V3.18.0 — bouton « Embêter le coach » : animation tirée au sort (jamais deux fois la même d'affilée) */
+    embeter() {
+      let i; do { i = Math.floor(Math.random() * EMBETER.length); } while (i === dernierEmbet && EMBETER.length > 1);
+      dernierEmbet = i;
+      return jouer(EMBETER[i], T().embeter[i], { force: true, prioritaire: true, libre: true });
+    },
     masquer() { if (current) partir(true); clearTimeout(timer); }
   };
 })();

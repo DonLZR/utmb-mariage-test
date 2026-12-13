@@ -8,6 +8,15 @@
   const NOUVEAU_PERSO_H = 48;                     // durée (heures) du badge « Nouveau » après un déblocage personnel
   let DATA = null, DATA_SIG = '', RAW = null, deferredInstall = null, selectedMapStage = null;
   let chronoTarget = null, chronoTimer = null, slideTimer = null;
+  /* V3.18.0 — compteur d'ouvertures du site (une par session de navigation). */
+  const VISITES_KEY = 'utmb_visites', SESSION_KEY = 'utmb_session';
+  try {
+    if (!sessionStorage.getItem(SESSION_KEY)) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      localStorage.setItem(VISITES_KEY, String((+localStorage.getItem(VISITES_KEY) || 0) + 1));
+    }
+  } catch (e) {}
+  const premiereVisite = () => { try { return (+localStorage.getItem(VISITES_KEY) || 1) <= 1; } catch (e) { return false; } };
 
   /* ---------- Langue ---------- */
   const LANGS = (C.langues || ['fr']).filter(l => I18N[l]);
@@ -89,10 +98,17 @@
     observerCorrections();
   }
 
+  /* V3.18.0 — 1re ouverture du site : retour à la couverture, et le prologue sera rejoué dans la nouvelle langue.
+     Ouvertures suivantes : la langue change sur la page en cours (couverture sautée, position conservée). */
   function switchLang(l) {
     if (!LANGS.includes(l) || l === LANG) return;
     localStorage.setItem(LANG_KEY, l);
-    sessionStorage.setItem(SCROLL_KEY, String(scrollY));
+    const couvertureOuverte = !!document.getElementById('bookCover')?.hidden;
+    try {
+      sessionStorage.removeItem(SCROLL_KEY);
+      if (premiereVisite()) sessionStorage.setItem('utmb_prologue_force', '1');
+      else if (couvertureOuverte) { sessionStorage.setItem(SCROLL_KEY, String(scrollY)); sessionStorage.setItem('utmb_skip_cover', '1'); }
+    } catch (e) {}
     const u = new URL(location.href);
     u.searchParams.delete('lang');
     history.replaceState(null, '', u.toString());
@@ -129,6 +145,9 @@
   const ecranW = () => Math.min(2000, Math.round((window.innerWidth || 1000) * Math.min(2, window.devicePixelRatio || 1)));
   const imgTag = (src, alt = '') => `<img src="${esc(sized(src, 700))}" alt="${esc(alt)}" loading="lazy" decoding="async" data-zoom data-full="${esc(src)}">`;
   const fmtNum = n => Number(n).toLocaleString(t('_locale'));
+  /* V3.18.0 — distance et dénivelé positif (colonne « altitude » du Sheet) ; vides = non affichés. */
+  const kmTxt = e => e && e.km !== '' && e.km != null ? 'km ' + e.km : '';
+  const dplusTxt = e => { const n = num(e && e.altitude); return n === null || n <= 0 ? '' : fmtNum(Math.round(n)) + 'm D+'; };
 
   /* Dates : « 2027-07-24 », « 2027-07-24T15:00 », « 24/07/2027 », « 24/07/2027 15:00 » → heure locale */
   function parseDate(v) {
@@ -305,7 +324,6 @@
   }
   /* Accueil minimal, affiché avant même l'arrivée des données */
   function renderHeroInstant() {
-    $('#footerVersion').textContent = 'v' + C.version;
     const target = parseDate(C.dateMariage);
     if (target) startChrono(target);
   }
@@ -442,7 +460,6 @@
     $('#heroLieu').textContent = p.lieu || '';
     $('#introMessage').textContent = p.message_accueil || '';
     document.title = `UTMB WEDDING SERIES — ${p.course_nom || 'BROCÉLIANDE'}`;
-    $('#footerVersion').textContent = 'v' + C.version;
 
     const target = parseDate(p.date_mariage) || parseDate(C.dateMariage);
     if (target) {
@@ -521,11 +538,28 @@
   }
   addEventListener('resize', () => strips.forEach((st, tr) => { st.half = tr.scrollWidth / 2; }));
 
-    function hideDossard() { $('#dossard').hidden = true; }
+    function hideDossard() { $('#dossard').hidden = true; majDossardSection(); }
     function showDossard(d) {
       $('#dossard').hidden = false;
     $('#dossardNum').textContent = String(d.num).padStart(3, '0');
     $('#dossardName').textContent = d.nom;
+    majDossardSection();
+  }
+  /* V3.18.0 — dossard épinglé en biais dans le coin de la section d'inscription (mémorisé sur l'appareil). */
+  function majDossardSection() {
+    document.querySelectorAll('.stage-dossard').forEach(x => x.remove());
+    document.querySelectorAll('.stage.has-dossard').forEach(s => s.classList.remove('has-dossard'));
+    const d = lireJSON(DOSSARD_KEY, null);
+    if (!d || !d.num || !DATA) return;
+    const e = DATA.etapes.find(x => norm(x.type) === 'presence'); if (!e) return;
+    const sec = document.getElementById(e.id); if (!sec || sec.classList.contains('locked')) return;
+    const head = sec.querySelector('.stage-head'); if (!head) return;
+    const n = String(d.num).padStart(3, '0');
+    const el = document.createElement('div');
+    el.className = 'stage-dossard'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', t('dossard_aria', { n }));
+    el.innerHTML = `<span class="sd-top" aria-hidden="true">BROCÉLIANDE</span><span class="sd-num" aria-hidden="true">${esc(n)}</span>` +
+      `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
+    head.appendChild(el); sec.classList.add('has-dossard');
   }
 
   /* ---------- Installation en appli ---------- */
@@ -586,7 +620,7 @@
     const pct = total ? Math.round(((last ? Number(last.km) || 0 : 0) / maxKm) * 100) : 0;
     setTimeout(() => $('#progressFill').style.width = Math.max(pct, open.length ? 6 : 0) + '%', 300);
     /* V3.17.0 — « km X » dans son propre bloc : passe sous « … débloqués · » sur mobile (style.css). */
-    const pt = $('#progressText'), km = last && last.km !== '' ? `km ${last.km}` : '';
+    const pt = $('#progressText'), km = last ? [kmTxt(last), dplusTxt(last)].filter(Boolean).join(' · ') : '';
     pt.textContent = t('progress', { n: open.length, t: total }) + (km ? ' · ' : '');
     if (km) { const s = document.createElement('span'); s.className = 'progress-km'; s.textContent = km; pt.appendChild(s); }
   }
@@ -604,7 +638,7 @@
       return `<button type="button" class="cp ${st === 'verrouille' ? 'locked' : ''}${st === 'nouveau' ? ' is-new' : ''}" data-map-stage="${esc(e.id)}">
         <span class="cp-num">${i + 1}</span>${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         <span><span class="cp-title">${esc(e.titre)} ${st === 'nouveau' ? `<span class="badge badge-inline">${esc(t('nouveau'))}</span>` : ''}</span>
-        <span class="cp-meta">${esc(e.cp || '')} · ${esc(e.lieu || '')}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}</span></span>
+        <span class="cp-meta">${[e.cp, e.lieu, kmTxt(e), dplusTxt(e)].filter(Boolean).map(esc).join(' · ')}</span></span>
       </button>`;
     }).join('');
     updateMobileStageWindow(true);
@@ -626,7 +660,7 @@
     const stages = mapStages();
     $('#mapMarkers').innerHTML = stages.map((e, i) => {
       const st = statut(e), locked = st === 'verrouille', p = parchmentPosition(e, i);
-      return `<button type="button" class="map-pin ${locked ? 'locked' : st}" style="--map-x:${p.x}%;--map-y:${p.y}%" data-map-stage="${esc(e.id)}" aria-label="${i + 1}. ${esc(e.titre)} — ${esc(e.lieu || '')}">
+      return `<button type="button" class="map-pin ${locked ? 'locked' : st}${p.y < 30 ? ' label-bas' : ''}" style="--map-x:${p.x}%;--map-y:${p.y}%" data-map-stage="${esc(e.id)}" aria-label="${i + 1}. ${esc(e.titre)} — ${esc(e.lieu || '')}">
         <span class="map-pin-core" aria-hidden="true">${i + 1}</span>
         <span class="map-pin-label">${esc(e.titre)}</span>
       </button>`;
@@ -744,12 +778,20 @@
       else { el.classList.add('q-pleine'); flush(); }
     });
     flush();
+    majPret(f);
+  }
+  /* V3.18.0 — bouton d'envoi mis en lumière dès que toutes les réponses obligatoires sont renseignées. */
+  function majPret(f) {
+    const btn = f.querySelector('button[type=submit]'); if (!btn) return;
+    const qs = formulaires()[f.dataset.type] || [], rep = lireReponses(f);
+    const ok = qs.length > 0 && qs.every(q => !q.obligatoire || !condOk(q.si, rep) || !vide(rep[q.id]));
+    btn.classList.toggle('pret', ok);
   }
   function initForms() {
     document.querySelectorAll('form.form').forEach(f => {
       majConditions(f);
       f.addEventListener('change', () => majConditions(f));
-      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); });
+      f.addEventListener('input', ev => { ev.target.closest('.q')?.classList.remove('q-err'); majPret(f); });
       f.addEventListener('submit', submitForm);
     });
   }
@@ -825,7 +867,7 @@
             <span class="eyebrow stage-chapter">${esc(chapterLabel(i + 3))}</span>
             <h2>${esc(e.titre)}</h2>
             ${e.sous_titre ? `<p class="stage-sub">${esc(e.sous_titre)}</p>` : ''}
-            <div class="stage-cp">${esc(e.cp || '')}${e.lieu ? ' · ' + esc(e.lieu) : ''}${e.km !== '' && e.km != null ? ' · km ' + esc(e.km) : ''}${e.altitude ? ' · ' + esc(e.altitude) + ' m' : ''}</div>
+            <div class="stage-cp">${[e.cp, e.lieu, kmTxt(e)].filter(Boolean).map(esc).concat(dplusTxt(e) ? [`<span class="dplus">${esc(dplusTxt(e))}</span>`] : []).join(' · ')}</div>
           </div>
           ${st === 'nouveau' ? `<span class="badge badge-coin" aria-hidden="true">${esc(t('nouveau'))}</span>` : ''}
         </header>
@@ -835,6 +877,7 @@
       </section>`;
     }).join('');
     initForms();
+    majDossardSection();
   }
 
   function hasGalerie() { return photos('galerie').length > 0; }
@@ -1095,8 +1138,13 @@
     const cfg = coachCfg();
     btn.hidden = !cfg.active || matchMedia('(prefers-reduced-motion: reduce)').matches;
     btn.textContent = t(coachOff() ? 'coach_on' : 'coach_off');
+    const emb = $('#coachEmbeter');
+    if (emb) { emb.hidden = btn.hidden; emb.textContent = t('coach_embeter'); }
   }
   function initCoachToggle() {
+    /* V3.18.0 — « Embêter le coach » : une animation tirée au sort, même si Coach est masqué. */
+    const emb = $('#coachEmbeter');
+    if (emb) emb.addEventListener('click', () => { chargerCoach().then(m => m.embeter && m.embeter()).catch(() => {}); });
     const btn = $('#coachToggle'); if (!btn) return;
     btn.addEventListener('click', () => {
       if (coachOff()) {

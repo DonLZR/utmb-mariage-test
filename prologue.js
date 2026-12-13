@@ -245,6 +245,7 @@
   function doitJouer() {
     const p = params.get('prologue');
     if (p === '0' || params.has('reglage')) return false;
+    try { if (sessionStorage.getItem('utmb_prologue_force') === '1') return true; } catch (e) {}   // V3.18.0 — changement de langue à la 1re ouverture
     if (p === '1') return true;
     if (CFG.actif === false) return false;
     return CFG.frequence === 'toujours' || !lireVu();
@@ -443,6 +444,7 @@
   function jouer(opts) {
     if (ouvert) return;
     opts = opts || {};
+    try { sessionStorage.removeItem('utmb_prologue_force'); } catch (e) {}
     onFin = typeof opts.onFin === 'function' ? opts.onFin : allerAuProgramme;
     injecterStyles();
     construire();

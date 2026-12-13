@@ -5,7 +5,7 @@
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.17.0",
+  version: "3.18.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -88,7 +88,7 @@ window.UTMB_CONFIG = {
   parchmentMap: {
     limit: 5,
     positions: [
-      { x: 33.46, y: 31.74 },
+      { x: 23.57, y: 22.17 },   // V3.18.0 : pastille 1 sur le symbole ▶ « Départ » (étiquette affichée dessous)
       { x: 31.38, y: 47.17 },
       { x: 56.77, y: 67.48 },   // V3.16.0 : pastilles 3 et 4 inversées pour suivre le tracé en pointillés
       { x: 66.86, y: 51.27 },

@@ -22,6 +22,7 @@
           dossard: ['Bienvenue dans la course ! 🏅', 'Bienvenue dans la course ! Dossard n° {n} 🏅'],
           deblocage: ['Nouveau passage débloqué ! 🔓', 'Nouveau passage débloqué : {t} ! 🔓'],
           matos: ['N\'oublie pas de vérifier ton matos ! 🎒'],
+          embeter: ['Quoi encore ?! 😤', 'J\'ai pas l\'impression que tu sois prêt… 🤨', 'Tu crois que ton dossard va courir tout seul ? 🏃', 'Hé ! Je suis en pleine sieste de récup ! 😴'],
           voir: 'Voir', masquer: 'Masquer Coach' },
     it: { coucou: ['Ciao! 👋', 'Ciao a tutti! 👋', 'Ancora qui? Anch\'io! 😄'],
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
@@ -30,6 +31,7 @@
           dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n° {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
+          embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],
           voir: 'Vedi', masquer: 'Nascondi Coach' },
     es: { coucou: ['¡Hola! 👋', '¡Hola a todos! 👋', '¿Siguen ahí? ¡Yo también! 😄'],
           jumelles: ['Los tengo vigilados 👀', 'Marie y Lorenzo los están vigilando 👀', 'Busco el próximo avituallamiento… 🔭'],
@@ -38,6 +40,7 @@
           dossard: ['¡Bienvenidos a la carrera! 🏅', '¡Bienvenidos a la carrera! Dorsal n.º {n} 🏅'],
           deblocage: ['¡Nuevo punto desbloqueado! 🔓', '¡Nuevo punto desbloqueado: {t}! 🔓'],
           matos: ['¡No olvides revisar tu equipo! 🎒'],
+          embeter: ['¡¿Qué pasa ahora?! 😤', 'No te veo muy listo… 🤨', '¿Crees que el dorsal va a correr solo? 🏃', '¡Oye! ¡Estoy en plena siesta de recuperación! 😴'],
           voir: 'Ver', masquer: 'Ocultar Coach' }
   };
 
@@ -50,8 +53,15 @@
     ravito:    { cote: 'any',    duree: 3800 },
     dossard:   { cote: 'bas',    duree: 4600 },
     deblocage: { cote: 'any',    duree: 4600 },
-    matos:     { cote: 'bas',    duree: 4200 }
+    matos:     { cote: 'bas',    duree: 4200 },
+    /* V3.18.0 — « Embêter le coach » (bouton du pied de page) : un message par animation */
+    agace:     { cote: 'any',    duree: 3400 },
+    impatient: { cote: 'gauche', duree: 3600 },
+    sursaut:   { cote: 'bas',    duree: 3600 },
+    boude:     { cote: 'any',    duree: 3900 }
   };
+  const EMBETER = ['agace', 'impatient', 'sursaut', 'boude'];          // même ordre que TXT.*.embeter
+  let dernierEmbet = -1;
   const ALEATOIRES = ['coucou', 'jumelles', 'montre', 'ravito'];
 
   let ctx = null, stage = null, anchor = null, busy = false, current = null, timer = null, lastKind = '';
@@ -277,6 +287,20 @@
       case 'deblocage': // pointe le contenu : penché vers l'écran + cadenas qui s'ouvre
         return img.animate([R(0), R(-lean * 0.9), R(-lean * 0.3), R(-lean * 0.9), R(0)].map(t => ({ transform: t })),
           { duration: 1700, easing: 'ease-in-out' });
+      case 'agace':    // secoue la tête, agacé
+        return img.animate([0, -7, 7, -7, 7, -5, 5, 0].map(v => ({ transform: `translateX(${v}px) rotate(${v / 3}deg)` })),
+          { duration: 750, iterations: 2, easing: 'ease-in-out' });
+      case 'impatient': // trépigne
+        return img.animate([0, -9, 0, -9, 0, -9, 0, -9, 0].map(v => ({ transform: `translateY(${v}px)` })), { duration: 1500, easing: 'ease-in-out' });
+      case 'sursaut':  // bondit de surprise
+        return img.animate([
+          { transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(0) scale(1.08,.9)', offset: .12 },
+          { transform: 'translateY(-58px) scale(.94,1.07)', offset: .38 }, { transform: 'translateY(0) scale(1.08,.9)', offset: .7 },
+          { transform: 'translateY(0) scale(1,1)' }], { duration: 1100, easing: 'ease-in-out' });
+      case 'boude':    // tourne le dos, vexé, puis revient
+        return img.animate([
+          { transform: 'scaleX(1)' }, { transform: 'scaleX(-1)', offset: .15 }, { transform: 'scaleX(-1) rotate(4deg)', offset: .45 },
+          { transform: 'scaleX(-1) rotate(-2deg)', offset: .8 }, { transform: 'scaleX(1)' }], { duration: 2300, easing: 'ease-in-out' });
       case 'matos':    // fouille son sac : petites secousses
         return img.animate([R(0), R(3), R(-3), R(3), R(-3), R(0)].map(t => ({ transform: t })), { duration: 1400, easing: 'ease-in-out', delay: 300 });
     }
@@ -310,6 +334,7 @@
   async function jouer(kind, texte, opts) {
     if (busy) {
       if (!(opts && opts.prioritaire)) return false;
+      if (current && EMBETER.includes(current.kind) && EMBETER.includes(kind)) return false;   // clics répétés : une seule à la fois
       if (current && ALEATOIRES.includes(current.kind)) await partir(true);   // un événement interrompt une apparition aléatoire
       while (busy) await attendre(150);                                       // …mais attend la fin d'un autre événement
     }
@@ -403,6 +428,12 @@
     },
     /* Bouton du pied de page : réactivation = coucou immédiat */
     coucou() { return jouer('coucou', pick(T().coucou), { force: true, prioritaire: true }); },
+    /* V3.18.0 — bouton « Embêter le coach » : animation tirée au sort (jamais deux fois la même d'affilée) */
+    embeter() {
+      let i; do { i = Math.floor(Math.random() * EMBETER.length); } while (i === dernierEmbet && EMBETER.length > 1);
+      dernierEmbet = i;
+      return jouer(EMBETER[i], T().embeter[i], { force: true, prioritaire: true, libre: true });
+    },
     masquer() { if (current) partir(true); clearTimeout(timer); }
   };
 })();

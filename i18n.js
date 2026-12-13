@@ -48,7 +48,8 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       ok_matos: "N'oublie pas de vérifier ton matos ! 🎒👟🔦⛰️",
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
-    coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach"
+    coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
+    dossard_aria: "Votre dossard : n° {n}"
   },
   it: {
     _nom: "Italiano", _locale: "it-IT",
@@ -97,7 +98,8 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
       ok_matos: "Non dimenticare di controllare l'attrezzatura! 🎒👟🔦⛰️",
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
-    coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach"
+    coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
+    dossard_aria: "Il tuo pettorale: n° {n}"
   },
   es: {
     _nom: "Español", _locale: "es-CL",
@@ -146,7 +148,8 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       ok_matos: "¡No olvides revisar tu equipo! 🎒👟🔦⛰️",
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
-    coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach"
+    coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
+    dossard_aria: "Tu dorsal: n.º {n}"
   }
 };
 

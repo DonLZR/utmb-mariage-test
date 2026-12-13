@@ -1,4 +1,4 @@
-/* BROCÉLIANDE V3.16.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+/* BROCÉLIANDE V3.18.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
    V3.16.0 : ouverture = zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir
    (réglages : config.js > coverTransition).
    V3.15.0 : à l'ouverture par la couverture, le prologue de Merlin (prologue.js) s'intercale avant le Programme.
@@ -16,6 +16,15 @@
     document.body.classList.remove('book-closed');
     return;
   }
+
+  /* V3.18.0 — changement de langue hors 1re ouverture : la couverture est sautée, on reste sur la page en cours. */
+  try {
+    if (sessionStorage.getItem('utmb_skip_cover') === '1') {
+      sessionStorage.removeItem('utmb_skip_cover');
+      cover.hidden = true;
+      document.body.classList.remove('book-closed');
+    }
+  } catch (e) {}
 
   /* ---------- Géométrie ancrée ---------- */
   const C = window.UTMB_CONFIG || {};
