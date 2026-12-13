@@ -1,4 +1,7 @@
 /* BROCÉLIANDE — Coach Merlin (moteur d'animation V2.4.2 préservé, visuel V3.11.0)
+   V3.17.0 : le défilement n'écourte plus l'apparition (Merlin reste à sa place à l'écran
+   et repart à la fin de son animation) ; il ne part plus vite que si l'invité commence à écrire.
+   Bulle sur une seule ligne, émoji compris ; sinon, l'émoji reste collé au dernier mot.
    Module chargé À LA DEMANDE uniquement (jamais au démarrage de la page) par app.js.
    1 seule image (coach.webp) + animations Web Animations API (transform / opacity).
    7 animations : coucou, jumelles, montre, ravito (aléatoires) + dossard, deblocage, matos (événements). */
@@ -72,8 +75,10 @@
 .coach-body img{transform-origin:50% 100%;width:100%;height:100%;display:block;pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-drag:none;
   filter:drop-shadow(0 10px 14px rgba(20,30,24,.38)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .coach-shadow{position:absolute;left:18%;right:18%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);filter:blur(2px)}
-.coach-bubble{position:absolute;pointer-events:auto;width:max-content;max-width:min(250px,64vw);background:#fffdf8;color:#24382c;font:700 var(--coach-bubble-font-size,.92rem)/1.3 'Inter',system-ui,sans-serif;
-  padding:.6rem .8rem;border-radius:16px;border:2px solid #24382c;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);opacity:0;white-space:normal}
+.coach-bubble{position:absolute;pointer-events:auto;width:max-content;max-width:calc(100vw - 16px);background:#fffdf8;color:#24382c;font:700 var(--coach-bubble-font-size,.92rem)/1.3 'Inter',system-ui,sans-serif;
+  padding:.6rem .8rem;border-radius:16px;border:2px solid #24382c;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+.coach-bubble.cb-2l{white-space:normal;max-width:min(300px,calc(100vw - 16px));text-wrap:balance}
+.coach-bubble .cb-t{hyphens:none;word-break:normal;overflow-wrap:normal}
 .coach-bubble::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;background:#fffdf8;border-right:2px solid #24382c;border-bottom:2px solid #24382c;transform:rotate(45deg)}
 .coach-bubble.q-g::after{left:18px}.coach-bubble.q-d::after{right:18px}
 .coach-bubble .cb-go{display:inline-block;margin-top:.35rem;font:700 var(--coach-button-font-size,.8rem) 'Inter',sans-serif;color:#fff;background:#b08d57;border:0;border-radius:999px;padding:.3rem .7rem;cursor:pointer}
@@ -104,16 +109,23 @@
     addEventListener('scroll', suivreScroll, { passive: true });
   }
 
-  /* Coach perché sur un titre suit le défilement ; s'il sort de l'écran, il s'en va */
+  /* V3.17.0 — Le défilement ne déplace plus Merlin et ne le fait plus partir : il reste à sa place
+     à l'écran jusqu'à la fin de son animation. Seul effet : s'il était appuyé sur un titre,
+     le titre est relâché dès que la page défile (le titre s'éloigne, Merlin reste). */
   function suivreScroll() {
     if (!current || scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = null;
-      if (!current) return;
-      const dy = scrollY - scrollBase;
-      anchor.style.transform = `translate3d(0,${(-dy).toFixed(1)}px,0)`;
-      if (Math.abs(dy) > innerHeight * 0.45) partir(true);
+      if (current && perchEl && Math.abs(scrollY - scrollBase) > 12) pousserTitre(current, false);
     });
+  }
+  /* Texte de bulle : espaces insécables avant la ponctuation française et avant l'émoji final,
+     pour que l'émoji ne se retrouve jamais seul sur une ligne. */
+  function texteBulle(t) {
+    return String(t)
+      .replace(/ ([!?:;»])/g, '\u00A0$1')
+      .replace(/« /g, '«\u00A0')
+      .replace(/\s+((?:\p{Extended_Pictographic}|\uFE0F|\u200D)+)\s*$/u, '\u00A0$1');
   }
 
   /* ---------- Conditions d'apparition ---------- */
@@ -173,7 +185,7 @@
     b.className = 'coach-bubble ' + (cote === 'droite' ? 'q-d' : 'q-g');
     b.setAttribute('role', 'status');
     b.innerHTML = `<span class="cb-t"></span><button type="button" class="cb-x" aria-label="${T().masquer}" title="${T().masquer}">✕</button>`;
-    b.querySelector('.cb-t').textContent = texte;
+    b.querySelector('.cb-t').textContent = texteBulle(texte);
     if (opts && opts.go) {
       const g = document.createElement('button'); g.type = 'button'; g.className = 'cb-go'; g.textContent = T().voir + ' →';
       g.addEventListener('click', () => { opts.go(); partir(); });
@@ -186,7 +198,10 @@
   }
 
   function placerBulle(c) {
-    const b = c.b, bw = b.offsetWidth || 200, bh = b.offsetHeight || 50;
+    const b = c.b;
+    b.classList.remove('cb-2l');
+    if (b.offsetWidth > innerWidth - 16) b.classList.add('cb-2l');          // ne tient pas : 2 lignes, émoji collé au dernier mot
+    const bw = b.offsetWidth || 200, bh = b.offsetHeight || 50;
     let left = c.cote === 'droite' ? c.W * 0.25 - bw : c.W * 0.6;      // bulle toujours côté écran
     if (c.cote === 'bas') left = c.W * 0.62;
     let top = -bh - 6 + c.H * 0.06;
@@ -287,7 +302,7 @@
   function pousserTitre(c, on) {
     if (!perchEl) return;
     if (on) { perchEl.classList.add('coach-nudge'); perchEl.style.transform = `translateX(${c.cote === 'gauche' ? 6 : -6}px)`; }
-    else { perchEl.style.transform = ''; const el = perchEl; setTimeout(() => el.classList.remove('coach-nudge'), 400); }
+    else { perchEl.style.transform = ''; const el = perchEl; perchEl = null; setTimeout(() => el.classList.remove('coach-nudge'), 400); }
   }
 
   /* ---------- Lecture d'une animation ---------- */

@@ -5,7 +5,7 @@
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.14.1",
+  version: "3.17.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -32,6 +32,31 @@ window.UTMB_CONFIG = {
       titleX: 54.12, titleY: 66.48, titleSize: 2.05, titleWidth: 55,
       countdownX: 52.97, countdownY: 80.34, countdownWidth: 56.5
     }
+  },
+  /* V3.16.0 — Ouverture du grimoire : zoom vers le sigle BROCÉLIANDE + brume, puis noir.
+       duree  durée totale en secondes (0,6 à 4)
+       zoom   grossissement final (1,5 à 8)
+       paysage / portrait : position du sigle en % de l'IMAGE (x = gauche→droite, y = haut→bas) */
+  coverTransition: {
+    duree: 1.6,
+    zoom: 4,
+    paysage: { x: 52, y: 41 },
+    portrait: { x: 52, y: 49.5 }
+  },
+  /* V3.15.0 — Prologue de Merlin (entre la couverture et le Programme). Textes : prologue.js.
+       actif      false = prologue désactivé
+       frequence  "premiere" = joué à la 1re ouverture du grimoire sur l'appareil (puis bouton « Revoir » en pied de page)
+                  "toujours" = joué à chaque ouverture du grimoire
+       vitesse    effet machine à écrire, en ms par caractère (plus petit = plus rapide)
+       image      visuel de Merlin (fond transparent)
+       lieu       lieu du mariage cité par Merlin à la dernière bulle
+     Test dans le banc : ?prologue=1 force la lecture, ?prologue=0 la désactive. */
+  prologue: {
+    actif: true,
+    frequence: "premiere",
+    vitesse: 24,
+    image: "assets/coach/coach.webp",
+    lieu: "Domaine des Hayes"
   },
   apiUrl: (window.UTMB_CLES && window.UTMB_CLES.apiUrl) || "",
   accessCodeHash: (window.UTMB_CLES && window.UTMB_CLES.accessCodeHash) || "",
@@ -65,8 +90,8 @@ window.UTMB_CONFIG = {
     positions: [
       { x: 33.46, y: 31.74 },
       { x: 31.38, y: 47.17 },
+      { x: 56.77, y: 67.48 },   // V3.16.0 : pastilles 3 et 4 inversées pour suivre le tracé en pointillés
       { x: 66.86, y: 51.27 },
-      { x: 56.77, y: 67.48 },
       { x: 80.14, y: 66.50 }
     ]
   },
@@ -107,20 +132,18 @@ window.UTMB_CONFIG = {
       compte_rebours_echelle_mobile: 100
     },
     etapes: [
-      { id:"etape-1", ordre:1, cp:"Départ", lieu:"Domaine des Hayes", km:0, altitude:82, titre:"Le Départ", sous_titre:"Entrée dans la légende", type:"texte", statut:"ouvert", indice:"", lat:47.9820, lng:-2.0500,
-        contenu:"Bienvenue sur **BROCÉLIANDE**. Ici, le terrain est légendaire, le dossard personnel et l’engagement à vie.", lien_libelle:"", lien_url:"" },
-      { id:"etape-2", ordre:2, cp:"Ravito 1", lieu:"Étang de Paimpont", km:7, altitude:62, titre:"Présence", sous_titre:"Confirmez votre inscription", type:"presence", statut:"nouveau", indice:"", lat:48.0191, lng:-2.1734,
+      /* V3.17.0 — « Le Départ » (ancienne section 1) supprimée ; « Présence » devient « Départ » (n° 1) ;
+         nouvelle section n° 5 « Grimoire d'Or ». Identifiants conservés (formulaires, badges déjà vus). */
+      { id:"etape-2", ordre:1, cp:"Départ", lieu:"Domaine des Hayes", km:0, altitude:82, titre:"Départ", sous_titre:"Confirmez votre inscription", type:"presence", statut:"nouveau", indice:"", lat:47.9820, lng:-2.0500,
         contenu:"Pas de dossard sans inscription ! Dites-nous si vous serez sur la ligne de départ.", lien_libelle:"", lien_url:"" },
-      { id:"etape-3", ordre:3, cp:"Dernière bosse", lieu:"Val sans Retour", km:28, altitude:132, titre:"Hébergement", sous_titre:"Où poser le sac", type:"hebergement", statut:"nouveau", indice:"", lat:48.0000, lng:-2.2833,
+      { id:"etape-3", ordre:2, cp:"Dernière bosse", lieu:"Val sans Retour", km:28, altitude:132, titre:"Hébergement", sous_titre:"Où poser le sac", type:"hebergement", statut:"nouveau", indice:"", lat:48.0000, lng:-2.2833,
         contenu:"Voici quelques adresses pour récupérer après l’effort.", lien_libelle:"", lien_url:"" },
-      { id:"etape-4", ordre:4, cp:"Source", lieu:"Fontaine de Barenton", km:39, altitude:181, titre:"Programme", sous_titre:"Le Jour J minute par minute", type:"programme", statut:"verrouille", indice:"Débloqué prochainement", lat:48.0389, lng:-2.2469,
+      { id:"etape-4", ordre:3, cp:"Source", lieu:"Fontaine de Barenton", km:39, altitude:181, titre:"Programme", sous_titre:"Le Jour J minute par minute", type:"programme", statut:"verrouille", indice:"Débloqué prochainement", lat:48.0389, lng:-2.2469,
         contenu:"", lien_libelle:"", lien_url:"" },
-      { id:"etape-5", ordre:5, cp:"Château", lieu:"Château de Comper", km:51, altitude:95, titre:"Plan du site", sous_titre:"Repérage du terrain", type:"plan", statut:"verrouille", indice:"Débloqué prochainement", lat:48.0700, lng:-2.1728,
+      { id:"etape-5", ordre:4, cp:"Château", lieu:"Château de Comper", km:51, altitude:95, titre:"Plan du site", sous_titre:"Repérage du terrain", type:"plan", statut:"verrouille", indice:"Débloqué prochainement", lat:48.0700, lng:-2.1728,
         contenu:"", lien_libelle:"", lien_url:"" },
-      { id:"etape-6", ordre:6, cp:"PC Merlin", lieu:"Tombeau de Merlin", km:71, altitude:118, titre:"Dernières consignes", sous_titre:"Avant le sprint final", type:"texte", statut:"verrouille", indice:"Débloqué prochainement", lat:48.0778, lng:-2.1175,
-        contenu:"", lien_libelle:"", lien_url:"" },
-      { id:"etape-7", ordre:7, cp:"Arrivée", lieu:"Domaine des Hayes", km:92, altitude:82, titre:"L’Arrivée", sous_titre:"Ravito champagne", type:"texte", statut:"verrouille", indice:"Débloqué prochainement", lat:47.9820, lng:-2.0500,
-        contenu:"Coordonnées de démonstration à valider puis à ajuster dans le Sheet.", lien_libelle:"", lien_url:"" }
+      { id:"etape-6", ordre:5, cp:"Arrivée", lieu:"Domaine des Hayes", km:92, altitude:82, titre:"Grimoire d’Or", sous_titre:"Livre d’or des finishers", type:"texte", statut:"verrouille", indice:"Débloqué prochainement", lat:47.9820, lng:-2.0500,
+        contenu:"", lien_libelle:"", lien_url:"" }
     ],
     hebergements: [
       { nom:"[Hébergement 1]", type:"Hôtel", distance:"[x] km", prix:"[à compléter]", lien:"", description:"[à compléter]" },

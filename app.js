@@ -359,11 +359,79 @@
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
+  /* ---------- V3.16.0 — Titres et sous-titres sur une seule ligne ----------
+     Après le Studio : si un titre déborde sur une ligne, sa taille est réduite juste ce qu'il faut,
+     sans descendre sous un plancher de lisibilité. Si cela ne suffit pas, le titre passe à la ligne
+     ENTRE deux mots (jamais au milieu d'un mot, voir style.css V3.16.0). */
+  const LIGNE_UNIQUE = [
+    ['.programme-heading h2,.parcours-heading h2,.stage-head h2,.memory-ribbon-heading h2,.gate-card h2,.galerie .section-head h2', 20],
+    ['.parchment-map-heading h3,.stage-index-title,.modal-card h3', 16],
+    ['.map-kicker', 10],
+    ['.stage-sub,.stage-cp', 11],
+    ['.parcours-book .cp-title,.row h3', 13]
+  ];
+  function ajusterLignes() {
+    if (!DATA) return;                                // après le 1er rendu seulement (cohérence avec le Studio)
+    LIGNE_UNIQUE.forEach(([sel, plancher]) => document.querySelectorAll(sel).forEach(el => {
+      if (el.dataset.fitPose !== undefined && el.style.fontSize === el.dataset.fitPose) el.style.fontSize = el.dataset.fitAvant || '';
+      delete el.dataset.fitPose; delete el.dataset.fitAvant;
+      el.classList.remove('fit-retour');
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;      // masqué : traité plus tard
+      el.classList.add('fit-mesure');
+      const dispo = el.clientWidth, besoin = el.scrollWidth;
+      if (dispo > 0 && besoin > dispo + 1) {
+        const taille = parseFloat(getComputedStyle(el).fontSize) || 16;
+        const cible = Math.floor(taille * (dispo / besoin) * 0.98 * 10) / 10;
+        const finale = Math.max(Math.min(plancher, taille), cible);
+        el.dataset.fitAvant = el.style.fontSize;
+        el.style.fontSize = finale + 'px';
+        el.dataset.fitPose = el.style.fontSize;
+        if (finale > cible) el.classList.add('fit-retour');                        // plancher atteint : retour entre deux mots
+      }
+      el.classList.remove('fit-mesure');
+    }));
+  }
+  /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
+     Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
+  function motsComposesInsecables() {
+    const racines = document.querySelectorAll('#programme, #parcours, #sections, #galerie');
+    const motif = /[\p{L}\p{N}’']+(?:-[\p{L}\p{N}’']+)+/gu;
+    racines.forEach(racine => {
+      const tw = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (!n.parentElement || n.parentElement.closest('script,style,textarea,select,option,.mot-insecable'))
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const noeuds = []; let n; while ((n = tw.nextNode())) noeuds.push(n);
+      noeuds.forEach(noeud => {
+        const ponctue = noeud.data.replace(/« /g, '«\u00A0').replace(/ ([»:;!?])/g, '\u00A0$1');
+        if (ponctue !== noeud.data) noeud.data = ponctue;
+        if (!/\S-\S/.test(noeud.data)) return;
+        const txt = noeud.data, frag = document.createDocumentFragment(); let dernier = 0, m;
+        motif.lastIndex = 0;
+        while ((m = motif.exec(txt))) {
+          if (m[0].length > 28) continue;                                 // très long : laissé libre
+          frag.appendChild(document.createTextNode(txt.slice(dernier, m.index)));
+          const s = document.createElement('span'); s.className = 'mot-insecable'; s.textContent = m[0];
+          frag.appendChild(s); dernier = m.index + m[0].length;
+        }
+        if (!dernier) return;
+        frag.appendChild(document.createTextNode(txt.slice(dernier)));
+        noeud.parentNode.replaceChild(frag, noeud);
+      });
+    });
+  }
+  let lignesTimer = null;
+  const programmerLignes = () => { clearTimeout(lignesTimer); lignesTimer = setTimeout(ajusterLignes, 60); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(programmerLignes);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', programmerLignes);
+  addEventListener('broceliande:cover-opened', programmerLignes);
+  addEventListener('broceliande:prologue-fin', programmerLignes);
+
   /* Le titre et le chrono sont exclus du Studio : config.js est l'unique source de géométrie. */
   function ajusterInscriptionCouverturePc() { /* Modèle ancré : aucun recalcul lié au viewport. */ }
   function programmerTypographie() {
     clearTimeout(fontResizeTimer);
-    fontResizeTimer = setTimeout(() => { renderCoverSettings(); appliquerTypographieStudio(); }, 120);
+    fontResizeTimer = setTimeout(() => { renderCoverSettings(); appliquerTypographieStudio(); ajusterLignes(); }, 120);
   }
 
   function renderHero() {
@@ -380,6 +448,7 @@
     if (target) {
       startChrono(target);
     }
+    window.UTMB_INFOS = { prenoms: p.prenoms || '', date: target || null };   // V3.15.0 — lu par le prologue de Merlin
 
     const bg = $('#heroBg'), imgs = photos('accueil').slice();
     if (!imgs.length && C.heroFallback) imgs.push(C.heroFallback);
@@ -516,7 +585,10 @@
     const maxKm = Math.max(...stages.map(e => Number(e.km) || 0), 1);
     const pct = total ? Math.round(((last ? Number(last.km) || 0 : 0) / maxKm) * 100) : 0;
     setTimeout(() => $('#progressFill').style.width = Math.max(pct, open.length ? 6 : 0) + '%', 300);
-    $('#progressText').textContent = t('progress', { n: open.length, t: total }) + (last && last.km !== '' ? ` · km ${last.km}` : '');
+    /* V3.17.0 — « km X » dans son propre bloc : passe sous « … débloqués · » sur mobile (style.css). */
+    const pt = $('#progressText'), km = last && last.km !== '' ? `km ${last.km}` : '';
+    pt.textContent = t('progress', { n: open.length, t: total }) + (km ? ' · ' : '');
+    if (km) { const s = document.createElement('span'); s.className = 'progress-km'; s.textContent = km; pt.appendChild(s); }
   }
 
   /* ---------- Carte parchemin : cinq étapes issues du Sheet ---------- */
@@ -907,7 +979,7 @@
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
     renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    appliquerTypographieStudio(); ajusterInscriptionCouverturePc();
+    motsComposesInsecables(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
     document.body.classList.remove('chargement');
     return true;
   }
@@ -988,6 +1060,13 @@
   }
   const auRepos = fn => ('requestIdleCallback' in window) ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 300);
   const alea = (a, b) => (a + Math.random() * Math.max(0, b - a)) * 1000;
+  /* V3.15.0 — Coach n'apparaît jamais pendant le prologue de Merlin.
+     S'il devait apparaître pendant celui-ci, il attend la fin du prologue + le délai indiqué. */
+  function apresPrologue(fn, delaiMs) {
+    const P = window.BroceliandePrologue;
+    if (!P || !P.enCours()) return fn();
+    addEventListener('broceliande:prologue-fin', () => setTimeout(fn, delaiMs || 0), { once: true });
+  }
   function planifierCoach() {
     majCoachToggle();
     if (coachParam() === 'demo') {                       // contrôle qualité : les 7 animations à la suite
@@ -998,10 +1077,10 @@
     const cfg = coachCfg();
     if (!coachPossible(cfg)) return;
     coachPlanifie = true;
-    setTimeout(() => auRepos(() => chargerCoach().then(m => {
+    setTimeout(() => apresPrologue(() => auRepos(() => chargerCoach().then(m => {
       if (coachPending) { const p = coachPending; coachPending = null; m.evenement(p.type, p.info); m.start(alea(cfg.intervalleMin, cfg.intervalleMax) / 1000); }
       else m.start();
-    }).catch(() => {})), alea(cfg.delaiMin, cfg.delaiMax));
+    }).catch(() => {})), alea(cfg.delaiMin, cfg.delaiMax)), alea(cfg.delaiMin, cfg.delaiMax));
   }
   function coachEvent(type, info) {
     const cfg = coachCfg();
@@ -1009,7 +1088,7 @@
     const age = performance.now() - T0;
     /* Pendant les 15 premières secondes : l'événement attend la 1re apparition programmée (aucun chargement au démarrage) */
     if (age < 15000 && !coachProm) { coachPending = { type, info }; return; }
-    auRepos(() => chargerCoach().then(m => m.evenement(type, info)).catch(() => {}));
+    apresPrologue(() => auRepos(() => chargerCoach().then(m => m.evenement(type, info)).catch(() => {})), 4000);
   }
   function majCoachToggle() {
     const btn = $('#coachToggle'); if (!btn) return;
@@ -1048,9 +1127,26 @@
     const nav = $('#nav'), upd = () => nav.classList.toggle('scrolled', scrollY > 60);
     addEventListener('scroll', upd, { passive: true }); upd();
     addEventListener('resize', programmerTypographie, { passive: true });
+    /* V3.17.0 — Liste → carte : l'étape est sélectionnée sur la carte ; si la carte n'est pas
+       entièrement visible (mobile), la page défile jusqu'à elle. Carte → section : la pastille
+       est mise en évidence puis la page descend jusqu'à la section (même verrouillée). */
     $('#parcours').addEventListener('click', ev => {
       const stage = ev.target.closest('[data-map-stage]');
-      if (stage) return selectStage(stage.dataset.mapStage, false);
+      if (stage) {
+        const id = stage.dataset.mapStage, reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        selectStage(id, false, true);
+        if (stage.closest('#mapMarkers')) { setTimeout(() => goTo(id), reduit ? 0 : 160); return; }
+        const carte = document.getElementById('parchmentMap');
+        if (!carte) return;
+        const r = carte.getBoundingClientRect(), navH = document.getElementById('nav')?.getBoundingClientRect().height || 0;
+        if (r.top >= navH - 2 && r.bottom <= innerHeight + 2) return;            // carte déjà à l'écran (PC)
+        setTimeout(() => {
+          const marge = (innerHeight - navH - r.height) / 2;                     // carte centrée si elle tient à l'écran
+          const top = r.top + scrollY - navH - Math.max(8, marge);
+          scrollTo({ top: Math.max(0, top), behavior: reduit ? 'auto' : 'smooth' });
+        }, reduit ? 0 : 120);
+        return;
+      }
       const open = ev.target.closest('[data-map-go]');
       if (open) goTo(open.dataset.mapGo);
     });

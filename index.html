@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.14.1">
+  <link rel="stylesheet" href="style.css?v=3.17.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -301,6 +301,40 @@
     }
     @media(prefers-reduced-motion:reduce){.book-cover-visual{transition:none!important}}
   </style>
+  <!-- V3.16.0 — ouverture du grimoire : zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir.
+       Centre du zoom calculé par cover.js (config.js > coverTransition). Aucun flou (voile iOS). -->
+  <style id="cover-transition-v316">
+    .book-cover-screen.is-opening{background:#000!important}
+    .book-cover-screen.is-opening .book-cover-art{
+      transform:none!important;filter:none!important;-webkit-filter:none!important;opacity:1!important;
+      transition:none!important;transform-origin:var(--zoom-ox,50%) var(--zoom-oy,45%)!important;
+      animation:cover-zoom-sigle var(--zoom-duree,1.6s) cubic-bezier(.55,.02,.3,1) forwards;will-change:scale;
+    }
+    @keyframes cover-zoom-sigle{from{scale:1}to{scale:var(--zoom-fin,4)}}
+    .book-cover-screen.is-opening .cover-countdown{opacity:0!important;transition:opacity .25s ease!important}
+    .cover-brume{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+    .cover-brume i{position:absolute;display:block;opacity:0}
+    /* Brume de forêt : blanc légèrement verdâtre, en nappes qui montent depuis le bas. */
+    .cover-brume .cb-1{inset:-20% -30%;
+      background:radial-gradient(60% 45% at 30% 80%,rgba(226,238,228,.85),rgba(226,238,228,0) 70%),
+                 radial-gradient(55% 40% at 75% 85%,rgba(214,231,219,.8),rgba(214,231,219,0) 70%);
+      animation:cover-brume-a var(--zoom-duree,1.6s) ease-out forwards}
+    .cover-brume .cb-2{inset:-25% -35%;
+      background:radial-gradient(50% 38% at 60% 55%,rgba(236,244,238,.75),rgba(236,244,238,0) 70%),
+                 radial-gradient(45% 35% at 20% 40%,rgba(220,234,224,.6),rgba(220,234,224,0) 70%);
+      animation:cover-brume-b var(--zoom-duree,1.6s) ease-in-out forwards}
+    .cover-brume .cb-3{inset:0;background:radial-gradient(circle at var(--zoom-ox,50%) var(--zoom-oy,45%),rgba(244,248,244,.9),rgba(230,240,233,.7) 45%,rgba(205,222,210,.55));
+      animation:cover-brume-c var(--zoom-duree,1.6s) ease-in forwards}
+    .cover-brume .cb-noir{inset:0;background:#000;animation:cover-noir var(--zoom-duree,1.6s) ease-in forwards}
+    @keyframes cover-brume-a{0%{opacity:0;transform:translate3d(0,18%,0) scale(1)}55%{opacity:.9}100%{opacity:.95;transform:translate3d(-4%,-6%,0) scale(1.25)}}
+    @keyframes cover-brume-b{0%,10%{opacity:0;transform:translate3d(0,22%,0) scale(1.1)}60%{opacity:.85}100%{opacity:.9;transform:translate3d(5%,-4%,0) scale(1.35)}}
+    @keyframes cover-brume-c{0%,30%{opacity:0}72%{opacity:.92}100%{opacity:1}}
+    @keyframes cover-noir{0%,68%{opacity:0}100%{opacity:1}}
+    @media (prefers-reduced-motion:reduce){
+      .book-cover-screen.is-opening .book-cover-art{animation:none}
+      .cover-brume{display:none}
+    }
+  </style>
 </head>
 <body class="chargement book-closed">
 
@@ -448,7 +482,7 @@
         <header class="parcours-heading">
           <span class="eyebrow" data-i18n="parcours_chapter">Chapitre II</span>
           <h2 id="parcoursTitle" data-i18n="parcours_titre">Le Parcours</h2>
-          <p class="parcours-lead" data-i18n="parcours_intro">Choisissez une étape : la carte et la liste restent synchronisées.</p>
+          <p class="parcours-lead" data-i18n="parcours_intro">Touchez une étape pour la situer sur la carte, puis sa pastille pour vous y rendre.</p>
         </header>
         <div class="progress parcours-progress">
           <div class="progress-bar"><span id="progressFill"></span></div>
@@ -473,7 +507,7 @@
           </picture>
           <div class="map-markers" id="mapMarkers"></div>
         </div>
-        <p class="map-hint" data-i18n="map_hint">Touchez une pastille pour mettre l’étape en évidence dans la liste.</p>
+        <p class="map-hint" data-i18n="map_hint">Touchez une pastille pour rejoindre l’étape.</p>
         <span class="folio-number" aria-hidden="true">IV</span>
       </article>
     </div>
@@ -522,10 +556,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.14.1"></script>
-  <script src="config.js?v=3.14.1"></script>
-  <script src="i18n.js?v=3.14.1"></script>
-  <script src="cover.js?v=3.14.1"></script>
-  <script src="app.js?v=3.14.1"></script>
+  <script src="cles.js?v=3.17.0"></script>
+  <script src="config.js?v=3.17.0"></script>
+  <script src="i18n.js?v=3.17.0"></script>
+  <script src="prologue.js?v=3.17.0"></script>
+  <script src="cover.js?v=3.17.0"></script>
+  <script src="app.js?v=3.17.0"></script>
 </body>
 </html>

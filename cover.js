@@ -1,4 +1,7 @@
-/* BROCÉLIANDE V3.14.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+/* BROCÉLIANDE V3.16.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+   V3.16.0 : ouverture = zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir
+   (réglages : config.js > coverTransition).
+   V3.15.0 : à l'ouverture par la couverture, le prologue de Merlin (prologue.js) s'intercale avant le Programme.
    - Deux profils, un par visuel : « paysage » (PC, tablette paysage, mobile paysage)
      et « portrait » (mobile, tablette portrait). Choix par orientation de l'écran,
      exactement comme la balise <source media="(orientation: portrait)"> de index.html.
@@ -82,32 +85,71 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const reglage = new URLSearchParams(location.search).has('reglage');
 
-  function finish(target) {
-    cover.hidden = true;
-    document.body.classList.remove('book-closed', 'book-opening');
-    opening = false;
+  function allerA(target, instant) {
     if (target) {
       const destination = document.querySelector(target);
-      if (destination) destination.scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
+      if (destination) destination.scrollIntoView({ block: 'start', behavior: instant || reduced.matches ? 'auto' : 'smooth' });
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
+  }
+
+  function finish(target, viaCouverture) {
+    /* Prologue de Merlin : uniquement à l'ouverture par la couverture (pas via les liens de la bannière).
+       Il est affiché AVANT de masquer la couverture : le noir de fin d'animation s'enchaîne sans flash. */
+    const P = window.BroceliandePrologue;
+    const prologue = !!(viaCouverture && P && P.doitJouer());
+    if (prologue) P.jouer({ onFin: () => allerA(target, true) });
+    cover.hidden = true;
+    document.body.classList.remove('book-closed', 'book-opening');
+    opening = false;
+    if (!prologue) allerA(target, false);
     window.dispatchEvent(new CustomEvent('broceliande:cover-opened'));
   }
 
-  function openCover(target) {
-    if (opening || cover.hidden || reglage) return;      // en mode réglage, la couverture reste affichée
-    opening = true;
-    document.body.classList.add('book-opening');
-    cover.classList.add('is-opening');
-    window.setTimeout(() => finish(target || '#programme'), reduced.matches ? 0 : 720);
+  /* ---------- V3.16.0 — transition : zoom vers le sigle + brume, puis noir ----------
+     Le centre du zoom est le sigle BROCÉLIANDE, exprimé en % de l'IMAGE (un point par visuel),
+     converti en coordonnées écran au moment du clic : juste sur tous les formats. */
+  const TR = Object.assign({ duree: 1.6, zoom: 4,
+    paysage: { x: 52, y: 41 }, portrait: { x: 52, y: 49.5 } }, C.coverTransition || {});
+  function preparerTransition() {
+    const art = cover.querySelector('.book-cover-art'), vis = cover.querySelector('.book-cover-visual');
+    const duree = Math.min(4, Math.max(.6, Number(TR.duree) || 1.6));
+    const zoom = Math.min(8, Math.max(1.5, Number(TR.zoom) || 4));
+    if (art && vis) {
+      const s = Object.assign({ x: 50, y: 50 }, TR[profil()] || {});
+      const a = art.getBoundingClientRect(), v = vis.getBoundingClientRect();
+      const ox = v.left - a.left + v.width * (Number(s.x) || 50) / 100;
+      const oy = v.top - a.top + v.height * (Number(s.y) || 50) / 100;
+      cover.style.setProperty('--zoom-ox', ox.toFixed(1) + 'px');
+      cover.style.setProperty('--zoom-oy', oy.toFixed(1) + 'px');
+    }
+    cover.style.setProperty('--zoom-fin', zoom);
+    cover.style.setProperty('--zoom-duree', duree + 's');
+    if (!cover.querySelector('.cover-brume')) {
+      const b = document.createElement('div');
+      b.className = 'cover-brume'; b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = '<i class="cb-1"></i><i class="cb-2"></i><i class="cb-3"></i><i class="cb-noir"></i>';
+      cover.appendChild(b);
+    }
+    return duree * 1000;
   }
 
-  trigger.addEventListener('click', () => openCover('#programme'));
+  function openCover(target, viaCouverture) {
+    if (opening || cover.hidden || reglage) return;      // en mode réglage, la couverture reste affichée
+    opening = true;
+    const duree = reduced.matches ? 0 : preparerTransition();
+    document.body.classList.add('book-opening');
+    cover.classList.add('is-opening');
+    window.setTimeout(() => finish(target || '#programme', viaCouverture === true), duree);
+  }
+
+  trigger.addEventListener('click', () => openCover('#programme', true));
 
   function reopenCover() {
     opening = false;
     cover.classList.remove('is-opening');
+    const brume = cover.querySelector('.cover-brume'); if (brume) brume.remove();
     cover.hidden = false;
     document.body.classList.remove('book-opening');
     document.body.classList.add('book-closed');
@@ -115,7 +157,7 @@
     requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
   }
 
-  window.BroceliandeCover = Object.freeze({ open: openCover, reopen: reopenCover, geometrie });
+  window.BroceliandeCover = Object.freeze({ open: target => openCover(target, false), reopen: reopenCover, geometrie });
 
   /* Les liens de la bannière restent utilisables même lorsque la couverture est fermée. */
   document.addEventListener('click', event => {

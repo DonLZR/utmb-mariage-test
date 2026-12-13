@@ -1886,3 +1886,41 @@ body:not(.book-closed){
   .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .cover-countdown{outline-offset:2px!important}
 }
+/* =====================================================================
+   V3.16.0 — cohérence typographique et badges « Nouveau »
+   ===================================================================== */
+/* Aucun mot coupé en deux : ni césure automatique, ni coupure arbitraire.
+   Un retour à la ligne se fait toujours ENTRE deux mots ; « break-word » ne joue qu'en
+   dernier recours pour une chaîne plus longue que la ligne entière (adresse web, par ex.). */
+body *{hyphens:manual!important;-webkit-hyphens:manual!important;word-break:normal!important}
+body *:not(input):not(textarea){overflow-wrap:break-word!important}
+/* Titres et sous-titres : une ligne visée (taille ajustée par app.js > ajusterLignes). */
+.fit-mesure{white-space:nowrap!important;text-wrap:nowrap!important}
+.mot-insecable{white-space:nowrap}
+.fit-retour{text-wrap:balance!important}
+.programme-heading h2,.parcours-heading h2,.stage-head h2,.memory-ribbon-heading h2,
+.parchment-map-heading h3,.stage-index-title,.stage-sub{text-wrap:balance}
+/* Les étapes de la liste restent cliquables d'un seul geste vers leur section. */
+.parcours-book .cp,.map-pin{cursor:pointer}
+/* Badge « Nouveau » : UN SEUL badge visible par élément, quel que soit l'écran.
+   PC (> 820 px) : badge en ligne ; mobile (≤ 820 px) : badge en coin. */
+@media (min-width:821px){
+  .badge-coin{display:none!important}
+}
+@media (max-width:820px){
+  .badge-inline,.stage-new.badge-inline,.cp-title .badge-inline{display:none!important}
+}
+/* =====================================================================
+   V3.17.0
+   ===================================================================== */
+/* Parcours : « km X » reste sur la même ligne sur PC, passe à la ligne suivante sur mobile. */
+.progress-km{white-space:nowrap}
+@media (max-width:600px){
+  .parcours-progress .progress-km{display:block}
+}
+/* Badge « Nouveau » sur mobile : même clignotement léger que sur PC (animation « pulse »).
+   Un seul badge reste visible par élément (règles V3.16.0 inchangées). */
+@media (max-width:820px) and (prefers-reduced-motion:no-preference){
+  .badge-coin,.stage-head .badge-coin,.parcours-book .cp .badge-coin,
+  .nav-links a .nl-badge{animation:pulse 1.8s infinite!important}
+}
