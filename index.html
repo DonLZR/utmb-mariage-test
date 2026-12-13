@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.18.0">
+  <link rel="stylesheet" href="style.css?v=3.22.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -330,10 +330,18 @@
     @keyframes cover-brume-b{0%,10%{opacity:0;transform:translate3d(0,22%,0) scale(1.1)}60%{opacity:.85}100%{opacity:.9;transform:translate3d(5%,-4%,0) scale(1.35)}}
     @keyframes cover-brume-c{0%,30%{opacity:0}72%{opacity:.92}100%{opacity:1}}
     @keyframes cover-noir{0%,68%{opacity:0}100%{opacity:1}}
+    /* V3.19.0 — « Réduire les animations » (réglage d'accessibilité iOS/Android) : version douce,
+       sans zoom ni mouvement — brume en fondu puis noir. Les sélecteurs #bookCover l'emportent
+       sur la règle générale de style.css qui coupe toutes les animations. */
     @media (prefers-reduced-motion:reduce){
-      .book-cover-screen.is-opening .book-cover-art{animation:none}
-      .cover-brume{display:none}
+      #bookCover.book-cover-screen.is-opening{opacity:1!important}
+      #bookCover.is-opening .book-cover-art{animation:none!important}
+      #bookCover .cover-brume .cb-1{animation:cover-brume-doux var(--zoom-duree,1.3s) ease-out forwards!important}
+      #bookCover .cover-brume .cb-2{display:none}
+      #bookCover .cover-brume .cb-3{animation:cover-brume-c var(--zoom-duree,1.3s) ease-in forwards!important}
+      #bookCover .cover-brume .cb-noir{animation:cover-noir var(--zoom-duree,1.3s) ease-in forwards!important}
     }
+    @keyframes cover-brume-doux{0%{opacity:0}60%{opacity:.85}100%{opacity:.9}}
   </style>
 </head>
 <body class="chargement book-closed">
@@ -360,16 +368,17 @@
           <span class="nav-logo-stack"><strong>ULTRA TRAIL DU MARIAGE BOSSI</strong></span>
         </a>
         <div class="lang" data-lang-switch role="group" aria-label="Langue / Lingua / Idioma"></div>
+        <!-- V3.20.0 — « Installer l'appli » juste à droite des drapeaux -->
+        <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       </div>
     </div>
     <div class="nav-right">
-      <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       <nav id="navLinks" class="nav-links" aria-label="Sections"></nav>
     </div>
   </header>
 
   <!-- Couverture photoréaliste : visuel conservé, inscription HTML identique en FR/IT/ES. -->
-  <section class="book-cover-screen" id="bookCover" aria-label="Couverture du grimoire BROCÉLIANDE">
+  <section class="book-cover-screen" id="bookCover" aria-label="Couverture du grimoire BROCÉLIANDE" data-i18n-aria="cover_section_aria">
     <button type="button" class="book-cover-hit" id="bookCoverOpen" aria-controls="programme" data-i18n-aria="cover_aria">
       <span class="book-cover-art">
         <span class="book-cover-visual">
@@ -455,10 +464,10 @@
      <div class="programme-book programme-panel">
        <header class="programme-heading">
          <span class="eyebrow" data-i18n="programme_chapter">Chapitre I</span>
-         <h2 id="programmeTitle" data-i18n="programme_title">Programme</h2>
-         <p data-i18n="programme_intro">Le déroulé du week-end, consigné dans le carnet de route.</p>
+         <h2 id="programmeTitle" data-i18n="programme_title">Préface</h2>
+         <p data-i18n="programme_intro">Le déroulé du week-end, consigné dans le carnet de course.</p>
        </header>
-       <div class="programme-timeline" aria-label="Les six moments du week-end">
+       <div class="programme-timeline" aria-label="Les sept moments du week-end" data-i18n-aria="programme_aria">
          <div class="programme-list" id="programmeCol1"></div>
          <div class="programme-list" id="programmeCol2"></div>
        </div>
@@ -489,7 +498,7 @@
           <p id="progressText"></p>
         </div>
         <h3 class="stage-index-title" data-i18n="parcours_legend">Les cinq haltes du parcours</h3>
-        <div class="mobile-stage-window" id="mobileStageWindow"><nav class="cp-panel stage-index" id="cpPanel" aria-label="Étapes du parcours"></nav></div>
+        <div class="mobile-stage-window" id="mobileStageWindow"><nav class="cp-panel stage-index" id="cpPanel" aria-label="Étapes du parcours" data-i18n-aria="stages_aria"></nav></div>
         <span class="folio-number" aria-hidden="true">III</span>
       </article>
 
@@ -498,12 +507,12 @@
         <div class="folio-ornament folio-ornament-bl" aria-hidden="true"></div>
         <header class="parchment-map-heading">
           <span class="map-kicker">BROCÉLIANDE</span>
-          <h3>Terres de légendes</h3>
+          <h3 data-i18n="map_title">Terres de légendes</h3>
         </header>
-        <div class="parchment-map-figure" id="parchmentMap" role="group" aria-label="Carte fictive interactive du parcours de Brocéliande">
+        <div class="parchment-map-figure" id="parchmentMap" role="group" aria-label="Carte interactive du parcours de Brocéliande" data-i18n-aria="map_aria">
           <picture>
             <source srcset="assets/map/carte-broceliande.webp" type="image/webp">
-            <img src="assets/map/carte-broceliande-source.png" alt="Carte parchemin des Terres de légendes" width="1536" height="1024" loading="lazy" decoding="async">
+            <img src="assets/map/carte-broceliande-source.png" alt="Carte parchemin des Terres de légendes" data-i18n-alt="map_alt" width="1536" height="1024" loading="lazy" decoding="async">
           </picture>
           <div class="map-markers" id="mapMarkers"></div>
         </div>
@@ -527,7 +536,7 @@
 
   <footer class="footer" id="footer">
     <p><strong>UTMB WEDDING SERIES</strong> · Ultra Trail du Mariage Bossi</p>
-    <p class="footer-disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
+    <p class="footer-disclaimer" data-i18n="footer_disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
     <button type="button" class="coach-toggle coach-embeter" id="coachEmbeter" hidden></button>
     <button type="button" class="coach-toggle" id="coachToggle" hidden></button>
   </footer>
@@ -556,11 +565,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.18.0"></script>
-  <script src="config.js?v=3.18.0"></script>
-  <script src="i18n.js?v=3.18.0"></script>
-  <script src="prologue.js?v=3.18.0"></script>
-  <script src="cover.js?v=3.18.0"></script>
-  <script src="app.js?v=3.18.0"></script>
+  <script src="cles.js?v=3.22.0"></script>
+  <script src="config.js?v=3.22.0"></script>
+  <script src="i18n.js?v=3.22.0"></script>
+  <script src="prologue.js?v=3.22.0"></script>
+  <script src="cover.js?v=3.22.0"></script>
+  <script src="app.js?v=3.22.0"></script>
 </body>
 </html>

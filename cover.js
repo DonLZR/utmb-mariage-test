@@ -1,4 +1,4 @@
-/* BROCÉLIANDE V3.18.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+/* BROCÉLIANDE V3.19.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
    V3.16.0 : ouverture = zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir
    (réglages : config.js > coverTransition).
    V3.15.0 : à l'ouverture par la couverture, le prologue de Merlin (prologue.js) s'intercale avant le Programme.
@@ -134,20 +134,20 @@
       cover.style.setProperty('--zoom-oy', oy.toFixed(1) + 'px');
     }
     cover.style.setProperty('--zoom-fin', zoom);
-    cover.style.setProperty('--zoom-duree', duree + 's');
+    cover.style.setProperty('--zoom-duree', (reduced.matches ? Math.min(duree, 1.3) : duree) + 's');
     if (!cover.querySelector('.cover-brume')) {
       const b = document.createElement('div');
       b.className = 'cover-brume'; b.setAttribute('aria-hidden', 'true');
       b.innerHTML = '<i class="cb-1"></i><i class="cb-2"></i><i class="cb-3"></i><i class="cb-noir"></i>';
       cover.appendChild(b);
     }
-    return duree * 1000;
+    return (reduced.matches ? Math.min(duree, 1.3) : duree) * 1000;
   }
 
   function openCover(target, viaCouverture) {
     if (opening || cover.hidden || reglage) return;      // en mode réglage, la couverture reste affichée
     opening = true;
-    const duree = reduced.matches ? 0 : preparerTransition();
+    const duree = preparerTransition();          // V3.19.0 : version douce aussi si « Réduire les animations »
     document.body.classList.add('book-opening');
     cover.classList.add('is-opening');
     window.setTimeout(() => finish(target || '#programme', viaCouverture === true), duree);

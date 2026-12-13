@@ -1,4 +1,4 @@
-/* BROCÉLIANDE V3.17.0 — Prologue interactif de Merlin.
+/* BROCÉLIANDE V3.21.0 — Prologue interactif de Merlin.
    S'intercale entre l'ouverture du grimoire (couverture) et le Programme.
    - Dialogue façon jeu vidéo : boîte de dialogue + effet machine à écrire.
    - Module autonome : styles injectés à la 1re lecture, aucune dépendance.
@@ -33,8 +33,8 @@
         'Le **{date}**, Marie et Lorenzo s’aligneront sur une ligne de départ pas comme les autres… et ils ont décidé de t’embarquer dans cette folle aventure !',
         'Nos deux amis de la nature ont trouvé qu’un mariage ressemblait drôlement à un ultra-trail. Ils ont donc fait appel à mes services pour organiser l’**UTMB Brocéliande** ! L’Ultra Trail du Mariage Bossi, seule course du circuit mondial où le ravito final se sert en **coupe de champagne** !🥂',
         'Brocéliande ? C’est **mon jardin** ; j’y ai coaché Arthur et ses zigotos, je peux bien te coacher, toi.\n\nCe grimoire sera ton **carnet de course** : chaque nouvelle page te rapprochera de l’arrivée. Festin assuré !',
-        'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par le **Programme** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
-        'Justement, parlons **ravitos** : confirme ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
+        'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par la **Préface** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
+        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
         'Rendez-vous sur la ligne de départ (ou d’arrivée 🤪) : le **{lieu}**, à Maxent (35380), au cœur de la forêt de Brocéliande. [Jette un œil !]({lienLieu}) D’ici là, chausse tes plus belles baskets et garde le rythme.\nPrêt ? Alors, que l’aventure commence !'
       ]
     },
@@ -46,9 +46,9 @@
         'Ciao! Sono **Merlin**, coach incantatore!\nComplimenti, sei appena stato selezionato per partecipare a un **evento leggendario**!',
         'Il **{date}**, Marie e Lorenzo si schiereranno su una linea di partenza davvero speciale… e hanno deciso di trascinarti in questa folle avventura!',
         'I nostri due amanti della natura hanno pensato che un matrimonio somigliasse parecchio a un ultra-trail. Così si sono affidati a me per organizzare l’**UTMB Brocéliande**! L’Ultra Trail du Mariage Bossi, l’unica gara del circuito mondiale dove l’ultimo ristoro si serve in **flûte di champagne**!\uD83E\uDD42',
-        'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati, posso ben allenare anche te.\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
-        'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dal **Programma** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
-        'A proposito di **ristori**: conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
+        'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati: figurati se non posso allenare te!\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
+        'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dalla **Prefazione** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
+          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
         'Appuntamento sulla linea di partenza (o d’arrivo \uD83E\uDD2A): il **{lieu}**, a Maxent (35380), nel cuore della foresta di Brocéliande. [Dai un’occhiata!]({lienLieu}) Nel frattempo, allaccia le tue scarpe più belle e mantieni il ritmo.\nPronto? Allora, che l’avventura abbia inizio!'
       ]
     },
@@ -58,12 +58,12 @@
             nom: 'Merlin', titre: 'Coach encantador', prenoms: 'nuestros novios', date: 'este verano' },
       pages: [
         '¡Hola! ¡Soy **Merlin**, coach encantador!\n¡Felicitaciones, acabas de ser seleccionado para participar en un **evento legendario**!',
-        'El **{date}**, Marie y Lorenzo se ubicarán en una línea de partida muy especial… ¡y decidieron embarcarte en esta loca aventura!',
+        'El **{date}**, Marie y Lorenzo se pararán en una línea de largada muy especial… ¡y decidieron embarcarte en esta loca aventura!',
         'Nuestros dos amantes de la naturaleza encontraron que un matrimonio se parecía harto a un ultra-trail. Así que me encargaron organizar el **UTMB Brocéliande**. ¡El Ultra Trail du Mariage Bossi, la única carrera del circuito mundial donde el último avituallamiento se sirve en **copa de champaña**!\uD83E\uDD42',
-        '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que bien puedo entrenarte a ti.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
-        'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Programa** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
-        'Hablando de **avituallamientos**: confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
-        'Nos vemos en la línea de partida (¿o de llegada? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
+        '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que entrenarte a ti es pan comido.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
+        'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Prefacio** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
+          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
+        'Nos vemos en la largada (¿o en la meta? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
       ]
     }
   };
@@ -224,11 +224,23 @@
   .pro-boite{margin-bottom:8px}
   .pro-passer{padding:6px 10px;font-size:13px}
 }
+/* V3.19.0 — « Réduire les animations » : version douce (fondus, scintillement, machine à écrire),
+   sans zoom, saut ni déplacement. Sélecteurs #prologue : ils priment sur la règle générale de style.css. */
 @media (prefers-reduced-motion:reduce){
-  #prologue,#prologue *{animation:none!important;transition:none!important}
-  #prologue .pro-perso,#prologue .pro-boite,#prologue .pro-fond,#prologue .pro-passer{opacity:1!important;transform:none!important}
-  .pro-luciole,.pro-halo,.pro-etoile,.pro-eclat{display:none}
-}`;
+  #prologue,#prologue .pro-fond,#prologue .pro-boite,#prologue .pro-passer{transition:opacity .5s ease!important}
+  #prologue .pro-boite,#prologue .pro-perso img{transform:none!important}
+  #prologue.merlin-la .pro-perso{animation:pro-fondu .9s ease both!important}
+  #prologue.merlin-flotte .pro-perso{animation:none!important;opacity:1}
+  #prologue.parle .pro-perso img,#prologue .pro-perso.saute img{animation:none!important}
+  #prologue.sortie .pro-perso{animation:pro-fondu-sortie .5s ease forwards!important}
+  #prologue .pro-luciole{animation:pro-scintille 3.2s ease-in-out var(--r) infinite alternate!important}
+  #prologue.merlin-la .pro-eclat{animation:pro-eclat-doux 2.6s ease-in-out 1s infinite!important}
+  #prologue.attend .pro-fleche,#prologue.attend .pro-go{animation:none!important}
+  #prologue .pro-halo,#prologue .pro-etoile{display:none}
+}
+@keyframes pro-fondu{from{opacity:0}to{opacity:1}}
+@keyframes pro-fondu-sortie{from{opacity:1}to{opacity:0}}
+@keyframes pro-eclat-doux{0%,100%{opacity:.15}50%{opacity:.9}}`;
   function injecterStyles() {
     if (document.getElementById('prologue-styles')) return;
     const st = document.createElement('style');
@@ -350,7 +362,7 @@
   }
   function taper(pg) {
     arreterFrappe();
-    if (reduit.matches || pg.fini) { completer(pg); return; }
+    if (pg.fini) { completer(pg); return; }          // V3.19.0 : machine à écrire conservée en mode « animations réduites »
     let i = pg.chars.findIndex(c => c.s && !c.s.classList.contains('v'));
     if (i < 0) { completer(pg); return; }
     el.classList.add('parle'); el.classList.remove('attend');
@@ -460,7 +472,6 @@
       el.querySelector('.pro-suiv').focus({ preventScroll: true });
       afficher(0, false);
     };
-    if (reduit.matches) { el.classList.add('est-ouvert', 'merlin-la'); lancer(); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('est-ouvert')));
     setTimeout(() => ouvert && el.classList.add('merlin-la'), 450);
     setTimeout(() => ouvert && el.classList.add('merlin-flotte'), 1500);
@@ -473,7 +484,7 @@
     ecrireVu();
     el.classList.remove('merlin-flotte', 'attend');
     el.classList.add('sortie');
-    const fin = el, rapide = reduit.matches;
+    const fin = el, rapide = false;
     setTimeout(() => {
       figerPage(false);                     // la page redevient active avant le défilement
       try { onFin && onFin(); } catch (e) {}

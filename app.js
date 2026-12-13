@@ -119,6 +119,7 @@
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.setAttribute('alt', t(el.dataset.i18nAlt)); });
     document.querySelectorAll('[data-lang-switch]').forEach(box => {
       box.innerHTML = LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}" title="${I18N[l]._nom}" aria-label="${I18N[l]._nom}">${FLAGS[l] || l.toUpperCase()}</button>`).join('');
       box.addEventListener('click', ev => {
@@ -223,8 +224,38 @@
       return d;
     } catch (e) { return null; } finally { if (to) clearTimeout(to); }
   }
+  /* V3.19.0 — textes du Sheet traduits via i18n.js > UTMB_SHEET_I18N (clé = texte français).
+     Sans traduction connue, le texte du Sheet reste affiché tel quel. */
+  const cleSheet = s => String(s ?? '').normalize('NFC').replace(/[’‘]/g, "'").replace(/\.\.\./g, '…')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+  const DICO_SHEET = (() => {
+    const src = window.UTMB_SHEET_I18N || {}, col = { it: 0, es: 1 }[LANG], out = new Map();
+    if (col === undefined) return out;
+    Object.keys(src).forEach(k => { const v = src[k] && src[k][col]; if (v) out.set(cleSheet(k), v); });
+    return out;
+  })();
+  const trSheet = v => (typeof v === 'string' && v.trim() && DICO_SHEET.get(cleSheet(v))) || v;
+  function traduireSheet(d) {
+    if (!DICO_SHEET.size) return;
+    const champs = (liste, cles) => (liste || []).forEach(x => x && cles.forEach(k => { if (x[k] != null) x[k] = trSheet(x[k]); }));
+      champs(d.etapes, ['titre', 'sous_titre', 'cp', 'lieu', 'contenu', 'indice', 'lien_libelle']);
+      /* V3.21.0 — colonne « cp » (points de passage) : vocabulaire trail imposé, y compris quand
+         l'Apps Script a déjà traduit automatiquement le texte (« alloggi », « Alojamiento »…). */
+      const cpMap = window.UTMB_SHEET_I18N_CP || {}, col = { it: 0, es: 1 }[LANG];
+      if (col !== undefined) {
+        const dico = new Map(Object.keys(cpMap).map(k => [cleSheet(k), cpMap[k][col]]));
+        (d.etapes || []).forEach(e => {
+          if (!e || typeof e.cp !== 'string') return;
+          const m = e.cp.trim().match(/^(.*?)(\s+\d+)?$/), v = dico.get(cleSheet(m[1]));
+          if (v) e.cp = v + (m[2] || '');
+        });
+      }
+    champs(d.hebergements, ['nom', 'type', 'distance', 'prix', 'description']);
+    champs(d.programme, ['titre', 'lieu', 'description']);
+  }
   function prepare(d) {
     activerCorrections(d.corrections || []);
+    traduireSheet(d);
     d.parametres = d.parametres || {};
     d.etapes = (d.etapes || []).filter(e => e.titre)
       .map((e, i) => ({ ...e, ordre: Number(e.ordre) || i + 1, lat: num(e.lat) ?? NaN, lng: num(e.lng) ?? NaN }))
@@ -370,10 +401,19 @@
     const els = [...document.querySelectorAll(selecteur)].filter(el => !el.closest('script,style,svg,#bookCover') && (el.textContent || el.matches('input,select,textarea')));
     els.forEach(el => { if (!FONT_ORIG.has(el)) FONT_ORIG.set(el, el.style.fontSize || ''); el.style.fontSize = FONT_ORIG.get(el); el.classList.remove('font-studio-scaled'); });
     const bp = typoBreakpoint(), global = typoValeur('global', bp) / 100;
-    const mesures = els.map(el => {
+    const bases = new Map(els.map(el => [el, parseFloat(getComputedStyle(el).fontSize) || 16]));
+    /* V3.21.0 — un élément « en ligne » (mot insécable, émoji, gras, lien…) qui a la même taille que son parent
+       n'est plus redimensionné séparément : il hérite de la taille de son parent. Corrige les mots plus gros
+       au milieu d'un titre (ex. « après-midi » dans la Préface) quand le Studio n'est pas à 100 %. */
+    const herite = el => {
+      if (!el.matches('span,strong,em,small,a,b,i')) return false;
+      const p = el.parentElement;
+      return !!p && bases.has(p) && Math.abs(bases.get(el) - bases.get(p)) < .01;
+    };
+    const mesures = els.filter(el => !herite(el)).map(el => {
       const section = typoSection(el), type = typoType(el), sectionFacteur = section ? typoValeur(section,bp)/100 : 1;
       const facteur = Math.min(1.6, Math.max(.65, global * sectionFacteur * typoValeur(type,bp)/100));
-      return { el, facteur, base: parseFloat(getComputedStyle(el).fontSize) || 16 };
+      return { el, facteur, base: bases.get(el) };
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
@@ -408,6 +448,7 @@
       }
       el.classList.remove('fit-mesure');
     }));
+    ajusterDossard();
   }
   /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
      Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
@@ -433,6 +474,28 @@
           frag.appendChild(s); dernier = m.index + m[0].length;
         }
         if (!dernier) return;
+        frag.appendChild(document.createTextNode(txt.slice(dernier)));
+        noeud.parentNode.replaceChild(frag, noeud);
+      });
+    });
+  }
+  /* V3.20.0 — aucun émoji en italique : chaque émoji des zones de texte est isolé en style droit. */
+  const RE_EMOJI = /(?![©®™])(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|[\u{1F3FB}-\u{1F3FF}])*/gu;
+  function emojisDroits() {
+    document.querySelectorAll('#programme, #parcours, #sections, #galerie, .footer').forEach(racine => {
+      const tw = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (!n.parentElement || n.parentElement.closest('script,style,textarea,select,option,.emoji-droit'))
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const noeuds = []; let n; while ((n = tw.nextNode())) { RE_EMOJI.lastIndex = 0; if (RE_EMOJI.test(n.data)) noeuds.push(n); }
+      noeuds.forEach(noeud => {
+        const txt = noeud.data, frag = document.createDocumentFragment(); let dernier = 0, m;
+        RE_EMOJI.lastIndex = 0;
+        while ((m = RE_EMOJI.exec(txt))) {
+          frag.appendChild(document.createTextNode(txt.slice(dernier, m.index)));
+          const s = document.createElement('span'); s.className = 'emoji-droit'; s.textContent = m[0];
+          frag.appendChild(s); dernier = m.index + m[0].length;
+        }
         frag.appendChild(document.createTextNode(txt.slice(dernier)));
         noeud.parentNode.replaceChild(frag, noeud);
       });
@@ -560,6 +623,16 @@
     el.innerHTML = `<span class="sd-top" aria-hidden="true">BROCÉLIANDE</span><span class="sd-num" aria-hidden="true">${esc(n)}</span>` +
       `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
     head.appendChild(el); sec.classList.add('has-dossard');
+    ajusterDossard();
+  }
+  /* V3.22.0 — « BROCÉLIANDE » toujours sur une seule ligne dans le bandeau du dossard :
+     si le mot déborde (police, écran, zoom), sa taille est réduite juste ce qu'il faut. */
+  function ajusterDossard() {
+    document.querySelectorAll('.stage-dossard .sd-top').forEach(el => {
+      el.style.fontSize = '';
+      let taille = parseFloat(getComputedStyle(el).fontSize) || 9, n = 0;
+      while (el.scrollWidth > el.clientWidth + .5 && taille > 5 && n++ < 30) { taille -= .25; el.style.fontSize = taille + 'px'; }
+    });
   }
 
   /* ---------- Installation en appli ---------- */
@@ -808,16 +881,19 @@
   }
   function programmeData() {
     const sheet = (DATA.programme || []).filter(x => x && x.titre && !String(x.titre).includes('[à compléter]'));
-    if (sheet.length) return sheet;
-    return (I18N[LANG] && I18N[LANG].programme_items) || I18N.fr.programme_items || [];
+    const base = sheet.length ? sheet : ((I18N[LANG] && I18N[LANG].programme_items) || I18N.fr.programme_items || []);
+    /* V3.20.0 — 7e étape fixe : le lieu du mariage, avec lien vers l'itinéraire. */
+    const L = C.programmeLieu || {};
+    if (L.actif === false || !L.lien) return base;
+    return base.concat([{ titre: t('lieu_titre'), description: t('lieu_desc'), lieuLien: L.lien }]);
   }
   function programmeEntryHtml(x, i) {
      const time = x.heure ? `<span class="programme-time">${esc(x.heure)}</span>` : '';
-     const symbols = ['✦', '☀', '✓', '♥', '♫', '☕'];
+     const symbols = ['✦', '☀', '✓', '♥', '♫', '☕', '⌖'];
      const number = String(i + 1).padStart(2, '0');
-     return `<article class="programme-entry programme-entry-${i + 1}" style="--programme-order:${i}">
+     return `<article class="programme-entry programme-entry-${i + 1}${x.lieuLien ? ' programme-entry-lieu' : ''}" style="--programme-order:${i}">
        <span class="programme-marker" aria-hidden="true"><span class="programme-symbol">${symbols[i] || '✦'}</span><small>${number}</small></span>
-       <div class="programme-entry-copy">${time}<h3>${esc(x.titre)}</h3>${x.lieu ? `<p class="programme-place">⌖ ${esc(x.lieu)}</p>` : ''}<div class="programme-description">${md(x.description || '')}</div></div>
+       <div class="programme-entry-copy">${time}<h3>${esc(x.titre)}</h3>${x.lieu ? `<p class="programme-place">⌖ ${esc(x.lieu)}</p>` : ''}<div class="programme-description">${md(x.description || '')}</div>${x.lieuLien ? `<a class="programme-lieu-btn" href="${esc(x.lieuLien)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('lieu_aria'))}"><span class="pl-ico" aria-hidden="true">🧭</span>${esc(t('lieu_btn'))}<span aria-hidden="true">→</span></a>` : ''}</div>
      </article>`;
    }
   function renderProgrammeIntro() {
@@ -1022,7 +1098,7 @@
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
     renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    motsComposesInsecables(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
+    motsComposesInsecables(); emojisDroits(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
     document.body.classList.remove('chargement');
     return true;
   }

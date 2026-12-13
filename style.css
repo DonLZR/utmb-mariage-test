@@ -1938,7 +1938,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
 .stage-dossard::before,.stage-dossard::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;
   background:#efe4c6;border:1px solid #7a5a2e;box-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
 .stage-dossard::before{left:6px}.stage-dossard::after{right:6px}
-.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 14px .36rem;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
+.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 13px .36rem;white-space:nowrap!important;overflow:hidden;text-overflow:clip;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
   font:700 .55rem/1 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.1em;border-bottom:2px solid #b88b45}
 .stage-dossard .sd-num{display:block;margin-top:.3rem;font:700 2.15rem/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#123b2b;letter-spacing:.02em}
 .stage-dossard .sd-nom{display:block;padding:.15rem .5rem 0;font:700 .5rem/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#7b5728;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1947,7 +1947,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
   .stage.has-dossard .stage-head{padding-top:5.4rem!important}
   .stage-dossard{width:96px;top:.7rem;right:.8rem}
   .stage-dossard .sd-num{font-size:1.65rem}
-  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.06em;padding-inline:16px}
+  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.04em;padding-inline:12px}
 }
 /* Bouton d'envoi : discret tant que les réponses obligatoires manquent, rose vif dès qu'il est prêt. */
 .form .btn-gold[type=submit]{opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
@@ -1964,3 +1964,29 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
 .dplus{text-transform:none}
 /* Pied de page : boutons Coach côte à côte. */
 .footer .coach-toggle{margin-inline:.25rem}
+/* =====================================================================
+   V3.19.0
+   ===================================================================== */
+/* Bannière : étapes masquées sur la couverture et pendant le prologue ; elles apparaissent
+   à l'arrivée sur la Préface. Logo et drapeaux restent visibles. */
+#navLinks{transition:opacity .5s ease,visibility 0s linear 0s}
+body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #navLinks{
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+@media (prefers-reduced-motion:reduce){#navLinks{transition:opacity .5s ease!important}}
+/* =====================================================================
+   V3.20.0
+   ===================================================================== */
+/* Émojis : toujours droits, même dans un texte en italique. */
+.emoji-droit{font-style:normal!important;font-synthesis:none}
+/* Bannière : « Installer l'appli » juste à droite des drapeaux. */
+.nav-row .btn-install{margin-left:.1rem}
+/* Préface — 7e étape : le lieu du mariage. */
+.programme-entry-lieu{--entry-accent:#9f7938;background-image:linear-gradient(135deg,rgba(255,250,232,.95),rgba(232,211,163,.75))}
+.programme-lieu-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:.7rem;padding:.55rem 1rem;border-radius:999px;
+  border:1px solid rgba(159,121,56,.75);background:linear-gradient(145deg,#174a36,#0b2c20);color:#f4dfa6;
+  font:700 .85rem/1 var(--v310-body,var(--sans));letter-spacing:.02em;text-decoration:none;
+  box-shadow:0 6px 14px rgba(38,24,12,.25),inset 0 0 0 1px rgba(231,195,121,.18);transition:transform .18s,box-shadow .18s}
+.programme-lieu-btn:hover,.programme-lieu-btn:focus-visible{transform:translateY(-2px);box-shadow:0 9px 18px rgba(38,24,12,.32),0 0 0 2px rgba(202,163,88,.4);color:#fff3cf}
+.programme-lieu-btn:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
+.programme-lieu-btn .pl-ico{font-size:1rem;line-height:1}
+@media (max-width:600px){.programme-lieu-btn{font-size:.82rem;padding:.5rem .9rem}}

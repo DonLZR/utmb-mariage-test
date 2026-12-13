@@ -5,7 +5,7 @@
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.18.0",
+  version: "3.22.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -42,6 +42,11 @@ window.UTMB_CONFIG = {
     zoom: 4,
     paysage: { x: 52, y: 41 },
     portrait: { x: 52, y: 49.5 }
+  },
+  /* V3.20.0 — 7e étape de la Préface : lieu du mariage (textes dans i18n.js : lieu_titre / lieu_desc / lieu_btn). */
+  programmeLieu: {
+    actif: true,
+    lien: "https://maps.app.goo.gl/z5VJ2sSdPPpp2JuVA?g_st=aw"
   },
   /* V3.15.0 — Prologue de Merlin (entre la couverture et le Programme). Textes : prologue.js.
        actif      false = prologue désactivé

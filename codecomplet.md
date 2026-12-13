@@ -1,4 +1,4 @@
-# BROCÉLIANDE — code complet (V3.18.0)
+# BROCÉLIANDE — code complet (V3.22.0)
 
 > À réinjecter en début de conversation avant chaque nouvelle demande.
 > Contient l'intégralité du code des fichiers suivis. `cles.js` est volontairement **exclu** (clés privées, jamais partagé).
@@ -71,8 +71,39 @@
 - Formulaires : bouton d’envoi atténué tant qu’une réponse obligatoire manque, rose vif + halo pulsé (opacité/échelle) dès que tout est renseigné (`app.js > majPret`).
 - Pied de page : version retirée ; bouton « 😈 Embêter le coach » → 4 animations tirées au sort (agacé, trépigne, sursaut, boude), un message par animation (FR/IT/ES), jamais deux fois la même d’affilée, une seule à la fois.
 
-## 5. Points ouverts
+## 4 quinquies. V3.19.0
 
+- Bannière : étapes (#navLinks) masquées sur la couverture, pendant l’ouverture et pendant le prologue (classes body book-closed / book-opening / prologue-ouvert) ; apparition en fondu à l’arrivée sur la Préface.
+- Chapitre I renommé **Préface / Prefazione / Prefacio** (i18n programme_title) ; prologue bulle 5 mis à jour dans les 3 langues. L’étape « Programme » du Sheet garde son nom.
+- Traductions : audit IT/ES-Chili de i18n.js (calques corrigés, « ENTREN EN LA LEYENDA », « largada », « fundo », « n. » en italien…) ; textes statiques traduits (titre et légende de la carte, mention légale, libellés d’accessibilité : data-i18n, data-i18n-aria, data-i18n-alt).
+- Textes du Google Sheet (Etapes, Hebergements, Programme) : dictionnaire FR → IT/ES dans i18n.js > UTMB_SHEET_I18N, appliqué par app.js > traduireSheet (clé = texte français, insensible à la casse/apostrophes/espaces ; sans traduction → français). Les Questions sont traduites côté Apps Script (paramètre lang envoyé par le site), corrigeables via l’onglet Corrections_traduction.
+- « Réduire les animations » (iOS/Android) : version douce au lieu d’aucune animation — couverture : brume en fondu puis noir (1,3 s, sans zoom) ; prologue : machine à écrire, fondus, scintillement des lucioles, sans zoom/saut/déplacement. Sélecteurs #bookCover / #prologue + !important pour primer sur la règle générale de style.css.
+
+## 4 sexies. V3.20.0
+
+- Bannière : bouton « Installer l’appli » déplacé juste à droite des drapeaux (.nav-row).
+- Préface : « carnet de route » → « carnet de course » / « diario di gara » / « libreta de carrera ».
+- Préface : 7e étape fixe « Ligne d’arrivée : le Domaine des Hayes » (i18n lieu_titre / lieu_desc / lieu_btn / lieu_aria), bouton « Ouvrir l’itinéraire » → config.js > programmeLieu.lien (https://maps.app.goo.gl/UE8BKvZLShTv4m8RA), ajoutée après le programme (Sheet ou i18n). Désactivable : programmeLieu.actif = false.
+- Émojis jamais en italique : app.js > emojisDroits isole chaque émoji (#programme, #parcours, #sections, #galerie, pied de page) dans .emoji-droit (font-style normal) ; ©®™ exclus.
+- Sheet IT/ES : « Ravito » (et Ravito 1-4, Ristoro, Avituallamiento) → « Stazione di rifornimento » / « Estación de repostaje » ; « Base vie » et « alloggi » → « Alloggi ».
+
+## 4 septies. V3.21.0
+
+- Prologue : texte FR bulle 6 modifié par Lorenzo (« Confirme d’abord ta présence… ») ; IT/ES adaptés.
+- Préface, 7e étape : titre « Le Domaine des Hayes » / « Il … » / « El … » ; bouton « 🧭 Repérage → » / « Ricognizione » / « Reconocimiento ».
+- Colonne cp (points de passage) : dictionnaire dédié i18n.js > UTMB_SHEET_I18N_CP, appliqué après la traduction automatique de l’Apps Script (clés FR + formes déjà traduites : alloggi, Alojamiento, Ristoro, Avituallamiento…). « Base vie » → « Base vita » / « Base de vida » ; « Ravito N » → « Stazione di rifornimento N » / « Estación de repostaje N ».
+- Studio typographique (app.js > appliquerTypographieStudio) : un élément en ligne (span, strong, em, a…) de même taille que son parent hérite au lieu d’être redimensionné séparément. Corrige « après-midi » plus gros dans les titres de la Préface quand les réglages typo_ du Sheet ne sont pas à 100 %.
+
+## 4 octies. V3.22.0
+
+- Dossard : « BROCÉLIANDE » toujours sur une ligne (nowrap + app.js > ajusterDossard réduit la taille si le mot déborde ; relancé après chargement des polices et redimensionnement).
+- Préface, 7e étape « Repérage » : lien → https://maps.app.goo.gl/z5VJ2sSdPPpp2JuVA?g_st=aw (config.js > programmeLieu.lien).
+
+## 5. Points ouverts
+- Onglet Corrections_traduction : vérifier qu’aucune ligne ne remplace « Alloggi » / « Stazione di rifornimento » par une autre forme (les corrections s’appliquent après le dictionnaire).
+
+- Sheet : étape 1 encore intitulée « Présence » (à renommer « Départ » si souhaité) ; « Ravito 3 » sans « Ravito 2 ».
+- Coach Merlin reste désactivé si « Réduire les animations » est activé.
 - Ligne méta des étapes (`.stage-cp`) : peut tenir sur 2 lignes sur mobile (coupure entre deux mots uniquement).
 
 ## 6. Code complet
@@ -105,7 +136,7 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="dns-prefetch" href="https://unpkg.com">
-  <link rel="stylesheet" href="style.css?v=3.18.0">
+  <link rel="stylesheet" href="style.css?v=3.22.0">
 
   <!-- V3.11.0 — couverture responsive, Studio et entrée cinématique -->
   <style id="cover-v350">
@@ -412,10 +443,18 @@
     @keyframes cover-brume-b{0%,10%{opacity:0;transform:translate3d(0,22%,0) scale(1.1)}60%{opacity:.85}100%{opacity:.9;transform:translate3d(5%,-4%,0) scale(1.35)}}
     @keyframes cover-brume-c{0%,30%{opacity:0}72%{opacity:.92}100%{opacity:1}}
     @keyframes cover-noir{0%,68%{opacity:0}100%{opacity:1}}
+    /* V3.19.0 — « Réduire les animations » (réglage d'accessibilité iOS/Android) : version douce,
+       sans zoom ni mouvement — brume en fondu puis noir. Les sélecteurs #bookCover l'emportent
+       sur la règle générale de style.css qui coupe toutes les animations. */
     @media (prefers-reduced-motion:reduce){
-      .book-cover-screen.is-opening .book-cover-art{animation:none}
-      .cover-brume{display:none}
+      #bookCover.book-cover-screen.is-opening{opacity:1!important}
+      #bookCover.is-opening .book-cover-art{animation:none!important}
+      #bookCover .cover-brume .cb-1{animation:cover-brume-doux var(--zoom-duree,1.3s) ease-out forwards!important}
+      #bookCover .cover-brume .cb-2{display:none}
+      #bookCover .cover-brume .cb-3{animation:cover-brume-c var(--zoom-duree,1.3s) ease-in forwards!important}
+      #bookCover .cover-brume .cb-noir{animation:cover-noir var(--zoom-duree,1.3s) ease-in forwards!important}
     }
+    @keyframes cover-brume-doux{0%{opacity:0}60%{opacity:.85}100%{opacity:.9}}
   </style>
 </head>
 <body class="chargement book-closed">
@@ -442,16 +481,17 @@
           <span class="nav-logo-stack"><strong>ULTRA TRAIL DU MARIAGE BOSSI</strong></span>
         </a>
         <div class="lang" data-lang-switch role="group" aria-label="Langue / Lingua / Idioma"></div>
+        <!-- V3.20.0 — « Installer l'appli » juste à droite des drapeaux -->
+        <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       </div>
     </div>
     <div class="nav-right">
-      <button type="button" class="btn-install" id="btnInstall" hidden><span class="bi-ico" aria-hidden="true">📲</span><span class="bi-txt" data-i18n="installer_court">Installer l'appli</span></button>
       <nav id="navLinks" class="nav-links" aria-label="Sections"></nav>
     </div>
   </header>
 
   <!-- Couverture photoréaliste : visuel conservé, inscription HTML identique en FR/IT/ES. -->
-  <section class="book-cover-screen" id="bookCover" aria-label="Couverture du grimoire BROCÉLIANDE">
+  <section class="book-cover-screen" id="bookCover" aria-label="Couverture du grimoire BROCÉLIANDE" data-i18n-aria="cover_section_aria">
     <button type="button" class="book-cover-hit" id="bookCoverOpen" aria-controls="programme" data-i18n-aria="cover_aria">
       <span class="book-cover-art">
         <span class="book-cover-visual">
@@ -537,10 +577,10 @@
      <div class="programme-book programme-panel">
        <header class="programme-heading">
          <span class="eyebrow" data-i18n="programme_chapter">Chapitre I</span>
-         <h2 id="programmeTitle" data-i18n="programme_title">Programme</h2>
-         <p data-i18n="programme_intro">Le déroulé du week-end, consigné dans le carnet de route.</p>
+         <h2 id="programmeTitle" data-i18n="programme_title">Préface</h2>
+         <p data-i18n="programme_intro">Le déroulé du week-end, consigné dans le carnet de course.</p>
        </header>
-       <div class="programme-timeline" aria-label="Les six moments du week-end">
+       <div class="programme-timeline" aria-label="Les sept moments du week-end" data-i18n-aria="programme_aria">
          <div class="programme-list" id="programmeCol1"></div>
          <div class="programme-list" id="programmeCol2"></div>
        </div>
@@ -571,7 +611,7 @@
           <p id="progressText"></p>
         </div>
         <h3 class="stage-index-title" data-i18n="parcours_legend">Les cinq haltes du parcours</h3>
-        <div class="mobile-stage-window" id="mobileStageWindow"><nav class="cp-panel stage-index" id="cpPanel" aria-label="Étapes du parcours"></nav></div>
+        <div class="mobile-stage-window" id="mobileStageWindow"><nav class="cp-panel stage-index" id="cpPanel" aria-label="Étapes du parcours" data-i18n-aria="stages_aria"></nav></div>
         <span class="folio-number" aria-hidden="true">III</span>
       </article>
 
@@ -580,12 +620,12 @@
         <div class="folio-ornament folio-ornament-bl" aria-hidden="true"></div>
         <header class="parchment-map-heading">
           <span class="map-kicker">BROCÉLIANDE</span>
-          <h3>Terres de légendes</h3>
+          <h3 data-i18n="map_title">Terres de légendes</h3>
         </header>
-        <div class="parchment-map-figure" id="parchmentMap" role="group" aria-label="Carte fictive interactive du parcours de Brocéliande">
+        <div class="parchment-map-figure" id="parchmentMap" role="group" aria-label="Carte interactive du parcours de Brocéliande" data-i18n-aria="map_aria">
           <picture>
             <source srcset="assets/map/carte-broceliande.webp" type="image/webp">
-            <img src="assets/map/carte-broceliande-source.png" alt="Carte parchemin des Terres de légendes" width="1536" height="1024" loading="lazy" decoding="async">
+            <img src="assets/map/carte-broceliande-source.png" alt="Carte parchemin des Terres de légendes" data-i18n-alt="map_alt" width="1536" height="1024" loading="lazy" decoding="async">
           </picture>
           <div class="map-markers" id="mapMarkers"></div>
         </div>
@@ -609,7 +649,7 @@
 
   <footer class="footer" id="footer">
     <p><strong>UTMB WEDDING SERIES</strong> · Ultra Trail du Mariage Bossi</p>
-    <p class="footer-disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
+    <p class="footer-disclaimer" data-i18n="footer_disclaimer">Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series.</p>
     <button type="button" class="coach-toggle coach-embeter" id="coachEmbeter" hidden></button>
     <button type="button" class="coach-toggle" id="coachToggle" hidden></button>
   </footer>
@@ -638,12 +678,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="cles.js?v=3.18.0"></script>
-  <script src="config.js?v=3.18.0"></script>
-  <script src="i18n.js?v=3.18.0"></script>
-  <script src="prologue.js?v=3.18.0"></script>
-  <script src="cover.js?v=3.18.0"></script>
-  <script src="app.js?v=3.18.0"></script>
+  <script src="cles.js?v=3.22.0"></script>
+  <script src="config.js?v=3.22.0"></script>
+  <script src="i18n.js?v=3.22.0"></script>
+  <script src="prologue.js?v=3.22.0"></script>
+  <script src="cover.js?v=3.22.0"></script>
+  <script src="app.js?v=3.22.0"></script>
 </body>
 </html>
 ~~~~
@@ -2591,7 +2631,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
 .stage-dossard::before,.stage-dossard::after{content:"";position:absolute;top:5px;width:6px;height:6px;border-radius:50%;
   background:#efe4c6;border:1px solid #7a5a2e;box-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
 .stage-dossard::before{left:6px}.stage-dossard::after{right:6px}
-.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 14px .36rem;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
+.stage-dossard .sd-top{display:block;border-radius:5px 5px 0 0;padding:.42rem 13px .36rem;white-space:nowrap!important;overflow:hidden;text-overflow:clip;background:linear-gradient(90deg,#0d3324,#1d5440);color:#e3c37b;
   font:700 .55rem/1 'Cinzel Decorative','Cormorant Garamond',serif;letter-spacing:.1em;border-bottom:2px solid #b88b45}
 .stage-dossard .sd-num{display:block;margin-top:.3rem;font:700 2.15rem/1 'Cinzel Decorative','Cormorant Garamond',serif;color:#123b2b;letter-spacing:.02em}
 .stage-dossard .sd-nom{display:block;padding:.15rem .5rem 0;font:700 .5rem/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#7b5728;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2600,7 +2640,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
   .stage.has-dossard .stage-head{padding-top:5.4rem!important}
   .stage-dossard{width:96px;top:.7rem;right:.8rem}
   .stage-dossard .sd-num{font-size:1.65rem}
-  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.06em;padding-inline:16px}
+  .stage-dossard .sd-top{font-size:.48rem;letter-spacing:.04em;padding-inline:12px}
 }
 /* Bouton d'envoi : discret tant que les réponses obligatoires manquent, rose vif dès qu'il est prêt. */
 .form .btn-gold[type=submit]{opacity:.78;filter:saturate(.55);transition:opacity .25s,filter .25s,background .25s,box-shadow .25s,transform .2s}
@@ -2617,6 +2657,32 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
 .dplus{text-transform:none}
 /* Pied de page : boutons Coach côte à côte. */
 .footer .coach-toggle{margin-inline:.25rem}
+/* =====================================================================
+   V3.19.0
+   ===================================================================== */
+/* Bannière : étapes masquées sur la couverture et pendant le prologue ; elles apparaissent
+   à l'arrivée sur la Préface. Logo et drapeaux restent visibles. */
+#navLinks{transition:opacity .5s ease,visibility 0s linear 0s}
+body.book-closed #navLinks,body.book-opening #navLinks,body.prologue-ouvert #navLinks{
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+@media (prefers-reduced-motion:reduce){#navLinks{transition:opacity .5s ease!important}}
+/* =====================================================================
+   V3.20.0
+   ===================================================================== */
+/* Émojis : toujours droits, même dans un texte en italique. */
+.emoji-droit{font-style:normal!important;font-synthesis:none}
+/* Bannière : « Installer l'appli » juste à droite des drapeaux. */
+.nav-row .btn-install{margin-left:.1rem}
+/* Préface — 7e étape : le lieu du mariage. */
+.programme-entry-lieu{--entry-accent:#9f7938;background-image:linear-gradient(135deg,rgba(255,250,232,.95),rgba(232,211,163,.75))}
+.programme-lieu-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:.7rem;padding:.55rem 1rem;border-radius:999px;
+  border:1px solid rgba(159,121,56,.75);background:linear-gradient(145deg,#174a36,#0b2c20);color:#f4dfa6;
+  font:700 .85rem/1 var(--v310-body,var(--sans));letter-spacing:.02em;text-decoration:none;
+  box-shadow:0 6px 14px rgba(38,24,12,.25),inset 0 0 0 1px rgba(231,195,121,.18);transition:transform .18s,box-shadow .18s}
+.programme-lieu-btn:hover,.programme-lieu-btn:focus-visible{transform:translateY(-2px);box-shadow:0 9px 18px rgba(38,24,12,.32),0 0 0 2px rgba(202,163,88,.4);color:#fff3cf}
+.programme-lieu-btn:focus-visible{outline:2px solid #d7aa5b;outline-offset:2px}
+.programme-lieu-btn .pl-ico{font-size:1rem;line-height:1}
+@media (max-width:600px){.programme-lieu-btn{font-size:.82rem;padding:.5rem .9rem}}
 ~~~~
 
 ### `config.js`
@@ -2629,7 +2695,7 @@ body *:not(input):not(textarea){overflow-wrap:break-word!important}
    V3.14.0 : accueil, inscription et chrono sont pilotés par coverAnchors.
    ========================================================= */
 window.UTMB_CONFIG = {
-  version: "3.18.0",
+  version: "3.22.0",
 
   /* Secours local haute qualité : conservé pour compatibilité avec l’ancien hero masqué. */
   heroFallback: "assets/images/hero-couple-original.jpg",
@@ -2666,6 +2732,11 @@ window.UTMB_CONFIG = {
     zoom: 4,
     paysage: { x: 52, y: 41 },
     portrait: { x: 52, y: 49.5 }
+  },
+  /* V3.20.0 — 7e étape de la Préface : lieu du mariage (textes dans i18n.js : lieu_titre / lieu_desc / lieu_btn). */
+  programmeLieu: {
+    actif: true,
+    lien: "https://maps.app.goo.gl/z5VJ2sSdPPpp2JuVA?g_st=aw"
   },
   /* V3.15.0 — Prologue de Merlin (entre la couverture et le Programme). Textes : prologue.js.
        actif      false = prologue désactivé
@@ -2812,7 +2883,7 @@ window.UTMB_I18N = {
   fr: {
     _nom: "Français", _locale: "fr-FR",
     cover_enter: "ENTREZ DANS LA LÉGENDE", cover_hint: "Ouvrir le grimoire", cover_aria: "Ouvrir le grimoire BROCÉLIANDE", countdown_label: "Avant le grand départ", chapter: "Chapitre",
-    programme_chapter: "Chapitre I", programme_title: "Programme", programme_intro: "Le déroulé du week-end, consigné dans le carnet de route.",
+    programme_chapter: "Chapitre I", programme_title: "Préface", programme_intro: "Le déroulé du week-end, consigné dans le carnet de course.",
     memory_eyebrow: "", memory_title: "SOUVENIRS DE ROUTE",
     nav_prev: "Page précédente", nav_next: "Page suivante", nav_cover: "Revenir à la couverture",
     programme_items: [
@@ -2857,20 +2928,24 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
     coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
-    dossard_aria: "Votre dossard : n° {n}"
+    dossard_aria: "Votre dossard : n° {n}",
+    map_title: "Terres de légendes", map_alt: "Carte parchemin des Terres de légendes", map_aria: "Carte interactive du parcours de Brocéliande",
+    stages_aria: "Étapes du parcours", programme_aria: "Les sept moments du week-end",
+    lieu_titre: "Le Domaine des Hayes", lieu_desc: "Tout se joue au cœur de la forêt de Brocéliande, à Maxent (35380). Repérez le terrain avant le grand jour : GPS chargé, frontale facultative !", lieu_btn: "Repérage", lieu_aria: "Repérage : le Domaine des Hayes dans Google Maps (nouvel onglet)", cover_section_aria: "Couverture du grimoire BROCÉLIANDE",
+    footer_disclaimer: "Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series."
   },
   it: {
     _nom: "Italiano", _locale: "it-IT",
-    cover_enter: "ENTRATE NELLA LEGGENDA", cover_hint: "Aprire il grimorio", cover_aria: "Aprire il grimorio BROCÉLIANDE", countdown_label: "Alla grande partenza", chapter: "Capitolo",
-    programme_chapter: "Capitolo I", programme_title: "Programma", programme_intro: "Il programma del fine settimana, annotato nel diario di viaggio.",
-    memory_eyebrow: "", memory_title: "RICORDI DI VIAGGIO",
+    cover_enter: "ENTRATE NELLA LEGGENDA", cover_hint: "Aprire il grimorio", cover_aria: "Aprire il grimorio BROCÉLIANDE", countdown_label: "Prima della grande partenza", chapter: "Capitolo",
+    programme_chapter: "Capitolo I", programme_title: "Prefazione", programme_intro: "Lo svolgimento del fine settimana, annotato nel diario di gara.",
+    memory_eyebrow: "", memory_title: "RICORDI DI PERCORSO",
     nav_prev: "Pagina precedente", nav_next: "Pagina successiva", nav_cover: "Torna alla copertina",
     programme_items: [
-      { titre: "Venerdì sera: Il riscaldamento delle truppe (Edizione Amici)", description: "Si aprono le ostilità con calma, davanti a un bicchiere e qualcosa da sgranocchiare.\n\nAttenzione: serata strettamente riservata al team degli amici; la famiglia ha il quartiere libero per riposarsi (vi servirà energia per sabato)." },
-      { titre: "Sabato mattina: Operazione « Mattinata tranquilla »", description: "Nessun programma ufficiale al mattino! Approfittatene per sistemare l’acconciatura, stirare la camicia più bella o semplicemente dormire. Vi vogliamo freschi e riposati." },
+      { titre: "Venerdì sera: Il riscaldamento delle truppe (Edizione Amici)", description: "Si aprono le ostilità con calma, davanti a un bicchiere e qualcosa da sgranocchiare.\n\nAttenzione: serata strettamente riservata al team degli amici; la famiglia è libera di riposarsi (vi servirà energia per sabato)." },
+      { titre: "Sabato mattina: Operazione « Sveglia comoda »", description: "Nessun programma ufficiale al mattino! Approfittatene per sistemare l’acconciatura, stirare la camicia più bella o semplicemente dormire. Vi vogliamo freschi e riposati." },
       { titre: "Sabato, primo pomeriggio: Il « Sì » ufficiale (Accesso VIP)", description: "Passaggio lampo davanti al Sindaco per rendere tutto ufficiale. Per ragioni di capienza, questo momento si svolgerà in un gruppo molto ristretto: soltanto genitori, fratelli, sorelle e i nostri preziosi testimoni.\n\nPer tutti gli altri, appuntamento direttamente alla tappa successiva!" },
       { titre: "Sabato, tardo pomeriggio: La cerimonia laica alla tenuta", description: "È qui che ci ritroviamo tutti! Tirate fuori i fazzoletti (e gli occhiali da sole): ci diremo « sì » per davvero nel cuore della tenuta." },
-      { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Cominciano le cose serie. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
+      { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Adesso si fa sul serio. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
       { titre: "Domenica a pranzo: Il brunch di recupero", description: "Perché non ci si saluta così in fretta, torniamo a tavola alla tenuta! Venite comodi (occhiali scuri decisamente ammessi) per commentare la serata e recuperare le forze." }
     ],
     gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice indicato sulla partecipazione.",
@@ -2892,7 +2967,7 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
     progress: "{n} / {t} punti di passaggio sbloccati", survol: "⟳ Sorvolo", ensemble: "⌂ Vista d'insieme",
     mode2d: "🗺️ 2D", mode3d: "⛰️ 3D", info2d: "Mappa 2D attivata su questo dispositivo.",
     galerie_eyebrow: "Ricordi di sentiero", galerie: "Galleria",
-    nouveau: "Nuovo", verrouille: "Punto di passaggio bloccato", bientot: "Disponibile a breve",
+    nouveau: "Nuovo", verrouille: "Punto di passaggio bloccato", bientot: "Si sblocca a breve",
     toast_new: "🎉 Nuovo punto di passaggio sbloccato: {t}!", toast_tap: "toccate di nuovo per leggere",
     en_savoir: "Scopri di più", voir_reserver: "Vedi / prenota →",
     demo: "Modalità demo: il modulo sarà attivo una volta collegato il Google Sheet.",
@@ -2902,26 +2977,30 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
     e_requis: "Rispondete a « {q} ».", e_nombre: "« {q} »: indicate un numero tra {min} e {max}.",
     e_email: "Indirizzo e-mail non valido.",
     e_demo: "Modalità demo: nulla è stato inviato.", e_envoi: "Ops, invio non riuscito. Riprovate tra un istante.",
-      envoi: "Invio…", ok_dossard: "Iscrizione confermata! Il vostro pettorale: n° {n} 🏅", ok: "Grazie, ricevuto!",
+      envoi: "Invio…", ok_dossard: "Iscrizione confermata! Il vostro pettorale: n. {n} 🏅", ok: "Grazie, ricevuto!",
       ok_matos: "Non dimenticare di controllare l'attrezzatura! 🎒👟🔦⛰️",
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
     coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
-    dossard_aria: "Il tuo pettorale: n° {n}"
+    dossard_aria: "Il tuo pettorale: n. {n}",
+    map_title: "Terre di leggende", map_alt: "Mappa su pergamena delle Terre di leggende", map_aria: "Mappa interattiva del percorso di Brocéliande",
+    stages_aria: "Tappe del percorso", programme_aria: "I sette momenti del fine settimana",
+    lieu_titre: "Il Domaine des Hayes", lieu_desc: "Tutto si gioca nel cuore della foresta di Brocéliande, a Maxent (35380). Fate una ricognizione prima del grande giorno: GPS carico, frontale facoltativa!", lieu_btn: "Ricognizione", lieu_aria: "Ricognizione: il Domaine des Hayes su Google Maps (nuova scheda)", cover_section_aria: "Copertina del grimorio BROCÉLIANDE",
+    footer_disclaimer: "Creazione privata e parodistica — senza alcuna affiliazione né partnership con UTMB® World Series."
   },
   es: {
     _nom: "Español", _locale: "es-CL",
-    cover_enter: "ENTRAD EN LA LEYENDA", cover_hint: "Abrir el grimorio", cover_aria: "Abrir el grimorio BROCÉLIANDE", countdown_label: "Para la gran salida", chapter: "Capítulo",
-    programme_chapter: "Capítulo I", programme_title: "Programa", programme_intro: "El programa del fin de semana, anotado en el cuaderno de ruta.",
+    cover_enter: "ENTREN EN LA LEYENDA", cover_hint: "Abrir el grimorio", cover_aria: "Abrir el grimorio BROCÉLIANDE", countdown_label: "Antes de la gran largada", chapter: "Capítulo",
+    programme_chapter: "Capítulo I", programme_title: "Prefacio", programme_intro: "Así será el fin de semana, anotado en la libreta de carrera.",
     memory_eyebrow: "", memory_title: "RECUERDOS DEL CAMINO",
     nav_prev: "Página anterior", nav_next: "Página siguiente", nav_cover: "Volver a la portada",
     programme_items: [
-      { titre: "Viernes por la noche: El calentamiento de las tropas (Edición Amigos)", description: "Empezamos las hostilidades con calma, alrededor de una copa y algo para picar.\n\nAtención: velada estrictamente reservada al equipo de amigos; la familia tiene descanso libre (necesitarán energía para el sábado)." },
-      { titre: "Sábado por la mañana: Operación « Mañana tranquila »", description: "¡No hay programa oficial por la mañana! Aprovechen para retocar el peinado, planchar su mejor camisa o simplemente dormir. Los queremos frescos y descansados." },
-      { titre: "Sábado, primera hora de la tarde: El « Sí » oficial (Acceso VIP)", description: "Paso relámpago ante el Alcalde para hacerlo todo oficial. Por razones de aforo, este momento será en un grupo muy reducido: únicamente los padres, hermanos y nuestros queridos testigos.\n\nPara todos los demás, ¡nos vemos directamente en la etapa siguiente!" },
-      { titre: "Sábado, final de la tarde: La ceremonia laica en la finca", description: "¡Aquí nos reunimos todos! Saquen los pañuelos (y los lentes de sol): nos diremos « sí » de verdad en medio de la finca." },
-      { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Empieza lo serio. En el programa: burbujas, una buena cena y una pista de baile abierta hasta el final de la noche." },
-      { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en la finca! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
+      { titre: "Viernes por la noche: El calentamiento de las tropas (Edición Amigos)", description: "Empezamos las hostilidades con calma, alrededor de una copa y algo para picar.\n\nAtención: velada estrictamente reservada al equipo de amigos; la familia queda libre para descansar (necesitarán energía para el sábado)." },
+      { titre: "Sábado por la mañana: Operación « Dormir hasta tarde »", description: "¡No hay programa oficial por la mañana! Aprovechen para retocar el peinado, planchar su mejor camisa o simplemente dormir. Los queremos frescos y descansados." },
+      { titre: "Sábado, primera hora de la tarde: El « Sí » oficial (Acceso VIP)", description: "Paso relámpago ante el Alcalde para hacerlo todo oficial. Por razones de capacidad, este momento será en un grupo muy reducido: únicamente los padres, hermanos y nuestros queridos testigos.\n\nPara todos los demás, ¡nos vemos directamente en la etapa siguiente!" },
+      { titre: "Sábado, final de la tarde: La ceremonia laica en el fundo", description: "¡Aquí nos reunimos todos! Saquen los pañuelos (y los lentes de sol): nos diremos « sí » de verdad en medio del fundo." },
+      { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Ahora empieza lo bueno. En el programa: espumante, una buena cena y una pista de baile abierta hasta que salga el sol." },
+      { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en el fundo! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
     ],
     gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código que aparece en la invitación.",
     gate_ph: "Código de acceso", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — revisen la invitación.",
@@ -2942,7 +3021,7 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
     progress: "{n} / {t} puntos de paso desbloqueados", survol: "⟳ Sobrevuelo", ensemble: "⌂ Vista general",
     mode2d: "🗺️ 2D", mode3d: "⛰️ 3D", info2d: "Mapa 2D activado en este dispositivo.",
     galerie_eyebrow: "Recuerdos de senderos", galerie: "Galería",
-    nouveau: "Nuevo", verrouille: "Punto de paso bloqueado", bientot: "Disponible próximamente",
+    nouveau: "Nuevo", verrouille: "Punto de paso bloqueado", bientot: "Se desbloquea pronto",
     toast_new: "🎉 ¡Nuevo punto de paso desbloqueado: {t}!", toast_tap: "toquen de nuevo para leer",
     en_savoir: "Más información", voir_reserver: "Ver / reservar →",
     demo: "Modo demo: el formulario estará activo cuando se conecte el Google Sheet.",
@@ -2957,7 +3036,11 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
     coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
-    dossard_aria: "Tu dorsal: n.º {n}"
+    dossard_aria: "Tu dorsal: n.º {n}",
+    map_title: "Tierras de leyendas", map_alt: "Mapa en pergamino de las Tierras de leyendas", map_aria: "Mapa interactivo del recorrido de Brocéliande",
+    stages_aria: "Etapas del recorrido", programme_aria: "Los siete momentos del fin de semana",
+    lieu_titre: "El Domaine des Hayes", lieu_desc: "Todo se juega en el corazón del bosque de Brocéliande, en Maxent (35380). Reconozcan el terreno antes del gran día: GPS cargado, ¡linterna frontal opcional!", lieu_btn: "Reconocimiento", lieu_aria: "Reconocimiento: el Domaine des Hayes en Google Maps (nueva pestaña)", cover_section_aria: "Portada del grimorio BROCÉLIANDE",
+    footer_disclaimer: "Creación privada y paródica — sin afiliación ni asociación con UTMB® World Series."
   }
 };
 
@@ -2967,12 +3050,69 @@ window.UTMB_FLAGS = {
   it: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>',
   es: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#D52B1E"/><rect width="3" height="1" fill="#fff"/><rect width="1" height="1" fill="#0039A6"/><polygon fill="#fff" points="0.500,0.200 0.567,0.407 0.785,0.407 0.609,0.535 0.676,0.743 0.500,0.615 0.324,0.743 0.391,0.535 0.215,0.407 0.433,0.407"/></svg>'
 };
+/* V3.19.0 — Traductions des textes du Google Sheet (onglets Etapes, Hebergements, Programme).
+   Clé = texte français EXACT du Sheet (majuscules, apostrophes et espaces indifférents).
+   Texte modifié dans le Sheet sans traduction ici → le français s'affiche (aucune casse).
+   Pour ajouter une traduction : "texte français": ["italiano", "español"], */
+window.UTMB_SHEET_I18N = {
+  /* Etapes */
+  "Départ": ["Partenza", "Largada"],
+  "Présence": ["Presenza", "Asistencia"],
+  "Confirmez votre inscription": ["Confermate la vostra iscrizione", "Confirmen su inscripción"],
+  "Retrait des dossards": ["Ritiro dei pettorali", "Retiro de dorsales"],
+  "Pas de dossard sans inscription ! Dites-nous si vous serez sur la ligne de départ.":
+    ["Niente pettorale senza iscrizione! Diteci se sarete sulla linea di partenza.", "¡Sin inscripción no hay dorsal! Cuéntennos si estarán en la largada."],
+  /* V3.20.0 — « Ravito » : « Stazione di rifornimento » (IT) / « Estación de repostaje » (ES), partout. */
+  "Ravito": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Ravito 1": ["Stazione di rifornimento 1", "Estación de repostaje 1"],
+  "Ravito 2": ["Stazione di rifornimento 2", "Estación de repostaje 2"],
+  "Ravito 3": ["Stazione di rifornimento 3", "Estación de repostaje 3"],
+  "Ravito 4": ["Stazione di rifornimento 4", "Estación de repostaje 4"],
+  "Vérification du matériel obligatoire": ["Controllo del materiale obbligatorio", "Control de equipo obligatorio"],
+  "Hébergement": ["Alloggio", "Alojamiento"],
+  "Où poser le sac": ["Dove posare lo zaino", "Dónde dejar la mochila"],
+  "Voici quelques adresses pour récupérer après l'effort.":
+    ["Ecco qualche indirizzo per recuperare dopo lo sforzo.", "Aquí van algunas direcciones para recuperarse después del esfuerzo."],
+  "Base vie": ["Base vita", "Base de vida"],
+  "Barrière horaire": ["Cancello orario", "Tiempo de corte"],
+  "Programme": ["Programma", "Programa"],
+  "Le Jour J minute par minute": ["Il grande giorno minuto per minuto", "El gran día minuto a minuto"],
+  "Le dernier kilomètre": ["L'ultimo chilometro", "El último kilómetro"],
+  "Plan du site": ["Mappa del luogo", "Plano del lugar"],
+  "Repérage du terrain": ["Ricognizione del terreno", "Reconocimiento del terreno"],
+  "Arrivée": ["Arrivo", "Meta"],
+  "Graal…et champagne": ["Graal… e champagne", "Grial… y champaña"],
+  "Graal… et champagne": ["Graal… e champagne", "Grial… y champaña"],
+  "Grimoire d'Or": ["Grimorio d'Oro", "Grimorio de Oro"],
+  "Livre d'or des finishers": ["Libro d'oro dei finisher", "Libro de oro de los finishers"],
+  "Débloqué prochainement": ["Si sblocca a breve", "Se desbloquea pronto"],
+  /* Hebergements */
+  "Sur place": ["In loco", "En el lugar"],
+  "Alentours de Maxent": ["Dintorni di Maxent", "Alrededores de Maxent"],
+  "67€/personne pour 2 nuits ou 45€/personne pour 1 nuit":
+    ["67 €/persona per 2 notti o 45 €/persona per 1 notte", "67 €/persona por 2 noches o 45 €/persona por 1 noche"],
+  "Liste Airbnb non exhaustive": ["Elenco Airbnb non esaustivo", "Lista de Airbnb no exhaustiva"]
+};
+/* V3.21.0 — Points de passage (colonne « cp » de l'onglet Etapes) : vocabulaire trail imposé en IT / ES.
+   Clés : texte français ET formes déjà traduites automatiquement par l'Apps Script. Un numéro final est conservé
+   (« Ravito 3 » → « Stazione di rifornimento 3 »). */
+window.UTMB_SHEET_I18N_CP = {
+  "Base vie": ["Base vita", "Base de vida"],
+  "alloggi": ["Base vita", "Base de vida"], "alloggio": ["Base vita", "Base de vida"],
+  "alojamiento": ["Base vita", "Base de vida"], "alojamientos": ["Base vita", "Base de vida"],
+  "Base vita": ["Base vita", "Base de vida"], "Base de vida": ["Base vita", "Base de vida"],
+  "Ravito": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Ristoro": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Rifornimento": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Avituallamiento": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Abastecimiento": ["Stazione di rifornimento", "Estación de repostaje"]
+};
 ~~~~
 
 ### `prologue.js`
 
 ~~~~javascript
-/* BROCÉLIANDE V3.17.0 — Prologue interactif de Merlin.
+/* BROCÉLIANDE V3.21.0 — Prologue interactif de Merlin.
    S'intercale entre l'ouverture du grimoire (couverture) et le Programme.
    - Dialogue façon jeu vidéo : boîte de dialogue + effet machine à écrire.
    - Module autonome : styles injectés à la 1re lecture, aucune dépendance.
@@ -3007,8 +3147,8 @@ window.UTMB_FLAGS = {
         'Le **{date}**, Marie et Lorenzo s’aligneront sur une ligne de départ pas comme les autres… et ils ont décidé de t’embarquer dans cette folle aventure !',
         'Nos deux amis de la nature ont trouvé qu’un mariage ressemblait drôlement à un ultra-trail. Ils ont donc fait appel à mes services pour organiser l’**UTMB Brocéliande** ! L’Ultra Trail du Mariage Bossi, seule course du circuit mondial où le ravito final se sert en **coupe de champagne** !🥂',
         'Brocéliande ? C’est **mon jardin** ; j’y ai coaché Arthur et ses zigotos, je peux bien te coacher, toi.\n\nCe grimoire sera ton **carnet de course** : chaque nouvelle page te rapprochera de l’arrivée. Festin assuré !',
-        'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par le **Programme** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
-        'Justement, parlons **ravitos** : confirme ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
+        'Ici, l’échauffement s’appelle l’**apéro**, et il est obligatoire ! Commence par la **Préface** pour découvrir le déroulé du week-end, puis jette un œil à la **carte du Parcours** : chaque halte y est indiquée.',
+        'Confirme d’abord ta présence pour recevoir ton **dossard**, puis organise ton hébergement. Les autres étapes se débloquent au fil des semaines : guette le badge **Nouveau** !',
         'Rendez-vous sur la ligne de départ (ou d’arrivée 🤪) : le **{lieu}**, à Maxent (35380), au cœur de la forêt de Brocéliande. [Jette un œil !]({lienLieu}) D’ici là, chausse tes plus belles baskets et garde le rythme.\nPrêt ? Alors, que l’aventure commence !'
       ]
     },
@@ -3020,9 +3160,9 @@ window.UTMB_FLAGS = {
         'Ciao! Sono **Merlin**, coach incantatore!\nComplimenti, sei appena stato selezionato per partecipare a un **evento leggendario**!',
         'Il **{date}**, Marie e Lorenzo si schiereranno su una linea di partenza davvero speciale… e hanno deciso di trascinarti in questa folle avventura!',
         'I nostri due amanti della natura hanno pensato che un matrimonio somigliasse parecchio a un ultra-trail. Così si sono affidati a me per organizzare l’**UTMB Brocéliande**! L’Ultra Trail du Mariage Bossi, l’unica gara del circuito mondiale dove l’ultimo ristoro si serve in **flûte di champagne**!\uD83E\uDD42',
-        'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati, posso ben allenare anche te.\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
-        'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dal **Programma** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
-        'A proposito di **ristori**: conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
+        'Brocéliande? È **il mio giardino**: qui ho allenato Artù e la sua banda di scalmanati: figurati se non posso allenare te!\n\nQuesto grimorio sarà il tuo **diario di gara**: ogni nuova pagina ti avvicinerà al traguardo. Banchetto assicurato!',
+        'Qui il riscaldamento si chiama **aperitivo**, ed è obbligatorio! Comincia dalla **Prefazione** per scoprire lo svolgimento del weekend, poi dai un’occhiata alla **mappa del Percorso**: ogni tappa è segnata.',
+          'Prima di tutto conferma la tua presenza per ricevere il tuo **pettorale**, poi organizza il tuo alloggio. Le altre tappe si sbloccano col passare delle settimane: tieni d’occhio il badge **Nuovo**!',
         'Appuntamento sulla linea di partenza (o d’arrivo \uD83E\uDD2A): il **{lieu}**, a Maxent (35380), nel cuore della foresta di Brocéliande. [Dai un’occhiata!]({lienLieu}) Nel frattempo, allaccia le tue scarpe più belle e mantieni il ritmo.\nPronto? Allora, che l’avventura abbia inizio!'
       ]
     },
@@ -3032,12 +3172,12 @@ window.UTMB_FLAGS = {
             nom: 'Merlin', titre: 'Coach encantador', prenoms: 'nuestros novios', date: 'este verano' },
       pages: [
         '¡Hola! ¡Soy **Merlin**, coach encantador!\n¡Felicitaciones, acabas de ser seleccionado para participar en un **evento legendario**!',
-        'El **{date}**, Marie y Lorenzo se ubicarán en una línea de partida muy especial… ¡y decidieron embarcarte en esta loca aventura!',
+        'El **{date}**, Marie y Lorenzo se pararán en una línea de largada muy especial… ¡y decidieron embarcarte en esta loca aventura!',
         'Nuestros dos amantes de la naturaleza encontraron que un matrimonio se parecía harto a un ultra-trail. Así que me encargaron organizar el **UTMB Brocéliande**. ¡El Ultra Trail du Mariage Bossi, la única carrera del circuito mundial donde el último avituallamiento se sirve en **copa de champaña**!\uD83E\uDD42',
-        '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que bien puedo entrenarte a ti.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
-        'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Programa** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
-        'Hablando de **avituallamientos**: confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
-        'Nos vemos en la línea de partida (¿o de llegada? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
+        '¿Brocéliande? Es **mi jardín**: aquí entrené al rey Arturo y a su pandilla de chiflados, así que entrenarte a ti es pan comido.\n\nEste grimorio será tu **libreta de carrera**: cada nueva página te acercará a la meta. ¡Banquete asegurado!',
+        'Aquí el calentamiento se llama **la previa**, ¡y es obligatoria! Empieza por el **Prefacio** para descubrir cómo será el fin de semana, y luego échale un vistazo al **mapa del Recorrido**: cada parada está marcada.',
+          'Primero confirma tu asistencia para recibir tu **dorsal**, y luego organiza tu alojamiento. Las demás etapas se desbloquean con el paso de las semanas: ¡atento a la insignia **Nuevo**!',
+        'Nos vemos en la largada (¿o en la meta? \uD83E\uDD2A): el **{lieu}**, en Maxent (35380), en el corazón del bosque de Brocéliande. [¡Échale un vistazo!]({lienLieu}) Mientras tanto, ponte tus zapatillas más bonitas y mantén el ritmo.\n¿Listo? ¡Entonces, que comience la aventura!'
       ]
     }
   };
@@ -3198,11 +3338,23 @@ window.UTMB_FLAGS = {
   .pro-boite{margin-bottom:8px}
   .pro-passer{padding:6px 10px;font-size:13px}
 }
+/* V3.19.0 — « Réduire les animations » : version douce (fondus, scintillement, machine à écrire),
+   sans zoom, saut ni déplacement. Sélecteurs #prologue : ils priment sur la règle générale de style.css. */
 @media (prefers-reduced-motion:reduce){
-  #prologue,#prologue *{animation:none!important;transition:none!important}
-  #prologue .pro-perso,#prologue .pro-boite,#prologue .pro-fond,#prologue .pro-passer{opacity:1!important;transform:none!important}
-  .pro-luciole,.pro-halo,.pro-etoile,.pro-eclat{display:none}
-}`;
+  #prologue,#prologue .pro-fond,#prologue .pro-boite,#prologue .pro-passer{transition:opacity .5s ease!important}
+  #prologue .pro-boite,#prologue .pro-perso img{transform:none!important}
+  #prologue.merlin-la .pro-perso{animation:pro-fondu .9s ease both!important}
+  #prologue.merlin-flotte .pro-perso{animation:none!important;opacity:1}
+  #prologue.parle .pro-perso img,#prologue .pro-perso.saute img{animation:none!important}
+  #prologue.sortie .pro-perso{animation:pro-fondu-sortie .5s ease forwards!important}
+  #prologue .pro-luciole{animation:pro-scintille 3.2s ease-in-out var(--r) infinite alternate!important}
+  #prologue.merlin-la .pro-eclat{animation:pro-eclat-doux 2.6s ease-in-out 1s infinite!important}
+  #prologue.attend .pro-fleche,#prologue.attend .pro-go{animation:none!important}
+  #prologue .pro-halo,#prologue .pro-etoile{display:none}
+}
+@keyframes pro-fondu{from{opacity:0}to{opacity:1}}
+@keyframes pro-fondu-sortie{from{opacity:1}to{opacity:0}}
+@keyframes pro-eclat-doux{0%,100%{opacity:.15}50%{opacity:.9}}`;
   function injecterStyles() {
     if (document.getElementById('prologue-styles')) return;
     const st = document.createElement('style');
@@ -3324,7 +3476,7 @@ window.UTMB_FLAGS = {
   }
   function taper(pg) {
     arreterFrappe();
-    if (reduit.matches || pg.fini) { completer(pg); return; }
+    if (pg.fini) { completer(pg); return; }          // V3.19.0 : machine à écrire conservée en mode « animations réduites »
     let i = pg.chars.findIndex(c => c.s && !c.s.classList.contains('v'));
     if (i < 0) { completer(pg); return; }
     el.classList.add('parle'); el.classList.remove('attend');
@@ -3434,7 +3586,6 @@ window.UTMB_FLAGS = {
       el.querySelector('.pro-suiv').focus({ preventScroll: true });
       afficher(0, false);
     };
-    if (reduit.matches) { el.classList.add('est-ouvert', 'merlin-la'); lancer(); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('est-ouvert')));
     setTimeout(() => ouvert && el.classList.add('merlin-la'), 450);
     setTimeout(() => ouvert && el.classList.add('merlin-flotte'), 1500);
@@ -3447,7 +3598,7 @@ window.UTMB_FLAGS = {
     ecrireVu();
     el.classList.remove('merlin-flotte', 'attend');
     el.classList.add('sortie');
-    const fin = el, rapide = reduit.matches;
+    const fin = el, rapide = false;
     setTimeout(() => {
       figerPage(false);                     // la page redevient active avant le défilement
       try { onFin && onFin(); } catch (e) {}
@@ -3497,7 +3648,7 @@ window.UTMB_FLAGS = {
 ### `cover.js`
 
 ~~~~javascript
-/* BROCÉLIANDE V3.18.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
+/* BROCÉLIANDE V3.19.0 — couverture : ouverture cinématique + géométrie ancrée sur l'image.
    V3.16.0 : ouverture = zoom prononcé vers le sigle BROCÉLIANDE + montée de brume, puis noir
    (réglages : config.js > coverTransition).
    V3.15.0 : à l'ouverture par la couverture, le prologue de Merlin (prologue.js) s'intercale avant le Programme.
@@ -3633,20 +3784,20 @@ window.UTMB_FLAGS = {
       cover.style.setProperty('--zoom-oy', oy.toFixed(1) + 'px');
     }
     cover.style.setProperty('--zoom-fin', zoom);
-    cover.style.setProperty('--zoom-duree', duree + 's');
+    cover.style.setProperty('--zoom-duree', (reduced.matches ? Math.min(duree, 1.3) : duree) + 's');
     if (!cover.querySelector('.cover-brume')) {
       const b = document.createElement('div');
       b.className = 'cover-brume'; b.setAttribute('aria-hidden', 'true');
       b.innerHTML = '<i class="cb-1"></i><i class="cb-2"></i><i class="cb-3"></i><i class="cb-noir"></i>';
       cover.appendChild(b);
     }
-    return duree * 1000;
+    return (reduced.matches ? Math.min(duree, 1.3) : duree) * 1000;
   }
 
   function openCover(target, viaCouverture) {
     if (opening || cover.hidden || reglage) return;      // en mode réglage, la couverture reste affichée
     opening = true;
-    const duree = reduced.matches ? 0 : preparerTransition();
+    const duree = preparerTransition();          // V3.19.0 : version douce aussi si « Réduire les animations »
     document.body.classList.add('book-opening');
     cover.classList.add('is-opening');
     window.setTimeout(() => finish(target || '#programme', viaCouverture === true), duree);
@@ -3811,6 +3962,7 @@ window.UTMB_FLAGS = {
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.setAttribute('alt', t(el.dataset.i18nAlt)); });
     document.querySelectorAll('[data-lang-switch]').forEach(box => {
       box.innerHTML = LANGS.map(l => `<button type="button" data-lang="${l}" aria-pressed="${l === LANG}" title="${I18N[l]._nom}" aria-label="${I18N[l]._nom}">${FLAGS[l] || l.toUpperCase()}</button>`).join('');
       box.addEventListener('click', ev => {
@@ -3915,8 +4067,38 @@ window.UTMB_FLAGS = {
       return d;
     } catch (e) { return null; } finally { if (to) clearTimeout(to); }
   }
+  /* V3.19.0 — textes du Sheet traduits via i18n.js > UTMB_SHEET_I18N (clé = texte français).
+     Sans traduction connue, le texte du Sheet reste affiché tel quel. */
+  const cleSheet = s => String(s ?? '').normalize('NFC').replace(/[’‘]/g, "'").replace(/\.\.\./g, '…')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+  const DICO_SHEET = (() => {
+    const src = window.UTMB_SHEET_I18N || {}, col = { it: 0, es: 1 }[LANG], out = new Map();
+    if (col === undefined) return out;
+    Object.keys(src).forEach(k => { const v = src[k] && src[k][col]; if (v) out.set(cleSheet(k), v); });
+    return out;
+  })();
+  const trSheet = v => (typeof v === 'string' && v.trim() && DICO_SHEET.get(cleSheet(v))) || v;
+  function traduireSheet(d) {
+    if (!DICO_SHEET.size) return;
+    const champs = (liste, cles) => (liste || []).forEach(x => x && cles.forEach(k => { if (x[k] != null) x[k] = trSheet(x[k]); }));
+      champs(d.etapes, ['titre', 'sous_titre', 'cp', 'lieu', 'contenu', 'indice', 'lien_libelle']);
+      /* V3.21.0 — colonne « cp » (points de passage) : vocabulaire trail imposé, y compris quand
+         l'Apps Script a déjà traduit automatiquement le texte (« alloggi », « Alojamiento »…). */
+      const cpMap = window.UTMB_SHEET_I18N_CP || {}, col = { it: 0, es: 1 }[LANG];
+      if (col !== undefined) {
+        const dico = new Map(Object.keys(cpMap).map(k => [cleSheet(k), cpMap[k][col]]));
+        (d.etapes || []).forEach(e => {
+          if (!e || typeof e.cp !== 'string') return;
+          const m = e.cp.trim().match(/^(.*?)(\s+\d+)?$/), v = dico.get(cleSheet(m[1]));
+          if (v) e.cp = v + (m[2] || '');
+        });
+      }
+    champs(d.hebergements, ['nom', 'type', 'distance', 'prix', 'description']);
+    champs(d.programme, ['titre', 'lieu', 'description']);
+  }
   function prepare(d) {
     activerCorrections(d.corrections || []);
+    traduireSheet(d);
     d.parametres = d.parametres || {};
     d.etapes = (d.etapes || []).filter(e => e.titre)
       .map((e, i) => ({ ...e, ordre: Number(e.ordre) || i + 1, lat: num(e.lat) ?? NaN, lng: num(e.lng) ?? NaN }))
@@ -4062,10 +4244,19 @@ window.UTMB_FLAGS = {
     const els = [...document.querySelectorAll(selecteur)].filter(el => !el.closest('script,style,svg,#bookCover') && (el.textContent || el.matches('input,select,textarea')));
     els.forEach(el => { if (!FONT_ORIG.has(el)) FONT_ORIG.set(el, el.style.fontSize || ''); el.style.fontSize = FONT_ORIG.get(el); el.classList.remove('font-studio-scaled'); });
     const bp = typoBreakpoint(), global = typoValeur('global', bp) / 100;
-    const mesures = els.map(el => {
+    const bases = new Map(els.map(el => [el, parseFloat(getComputedStyle(el).fontSize) || 16]));
+    /* V3.21.0 — un élément « en ligne » (mot insécable, émoji, gras, lien…) qui a la même taille que son parent
+       n'est plus redimensionné séparément : il hérite de la taille de son parent. Corrige les mots plus gros
+       au milieu d'un titre (ex. « après-midi » dans la Préface) quand le Studio n'est pas à 100 %. */
+    const herite = el => {
+      if (!el.matches('span,strong,em,small,a,b,i')) return false;
+      const p = el.parentElement;
+      return !!p && bases.has(p) && Math.abs(bases.get(el) - bases.get(p)) < .01;
+    };
+    const mesures = els.filter(el => !herite(el)).map(el => {
       const section = typoSection(el), type = typoType(el), sectionFacteur = section ? typoValeur(section,bp)/100 : 1;
       const facteur = Math.min(1.6, Math.max(.65, global * sectionFacteur * typoValeur(type,bp)/100));
-      return { el, facteur, base: parseFloat(getComputedStyle(el).fontSize) || 16 };
+      return { el, facteur, base: bases.get(el) };
     });
     mesures.forEach(x => { if (Math.abs(x.facteur - 1) < .001) return; x.el.style.fontSize = (x.base * x.facteur).toFixed(2) + 'px'; x.el.classList.add('font-studio-scaled'); });
   }
@@ -4100,6 +4291,7 @@ window.UTMB_FLAGS = {
       }
       el.classList.remove('fit-mesure');
     }));
+    ajusterDossard();
   }
   /* Mots composés (« Dites-nous », « week-end »…) : jamais coupés au trait d'union.
      Ponctuation française : « Oui », « : », « ! »… ne se retrouvent jamais seuls en début de ligne. */
@@ -4125,6 +4317,28 @@ window.UTMB_FLAGS = {
           frag.appendChild(s); dernier = m.index + m[0].length;
         }
         if (!dernier) return;
+        frag.appendChild(document.createTextNode(txt.slice(dernier)));
+        noeud.parentNode.replaceChild(frag, noeud);
+      });
+    });
+  }
+  /* V3.20.0 — aucun émoji en italique : chaque émoji des zones de texte est isolé en style droit. */
+  const RE_EMOJI = /(?![©®™])(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic})|[\u{1F3FB}-\u{1F3FF}])*/gu;
+  function emojisDroits() {
+    document.querySelectorAll('#programme, #parcours, #sections, #galerie, .footer').forEach(racine => {
+      const tw = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (!n.parentElement || n.parentElement.closest('script,style,textarea,select,option,.emoji-droit'))
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      });
+      const noeuds = []; let n; while ((n = tw.nextNode())) { RE_EMOJI.lastIndex = 0; if (RE_EMOJI.test(n.data)) noeuds.push(n); }
+      noeuds.forEach(noeud => {
+        const txt = noeud.data, frag = document.createDocumentFragment(); let dernier = 0, m;
+        RE_EMOJI.lastIndex = 0;
+        while ((m = RE_EMOJI.exec(txt))) {
+          frag.appendChild(document.createTextNode(txt.slice(dernier, m.index)));
+          const s = document.createElement('span'); s.className = 'emoji-droit'; s.textContent = m[0];
+          frag.appendChild(s); dernier = m.index + m[0].length;
+        }
         frag.appendChild(document.createTextNode(txt.slice(dernier)));
         noeud.parentNode.replaceChild(frag, noeud);
       });
@@ -4252,6 +4466,16 @@ window.UTMB_FLAGS = {
     el.innerHTML = `<span class="sd-top" aria-hidden="true">BROCÉLIANDE</span><span class="sd-num" aria-hidden="true">${esc(n)}</span>` +
       `<span class="sd-nom" aria-hidden="true">${esc(d.nom || 'UTMB')}</span>`;
     head.appendChild(el); sec.classList.add('has-dossard');
+    ajusterDossard();
+  }
+  /* V3.22.0 — « BROCÉLIANDE » toujours sur une seule ligne dans le bandeau du dossard :
+     si le mot déborde (police, écran, zoom), sa taille est réduite juste ce qu'il faut. */
+  function ajusterDossard() {
+    document.querySelectorAll('.stage-dossard .sd-top').forEach(el => {
+      el.style.fontSize = '';
+      let taille = parseFloat(getComputedStyle(el).fontSize) || 9, n = 0;
+      while (el.scrollWidth > el.clientWidth + .5 && taille > 5 && n++ < 30) { taille -= .25; el.style.fontSize = taille + 'px'; }
+    });
   }
 
   /* ---------- Installation en appli ---------- */
@@ -4500,16 +4724,19 @@ window.UTMB_FLAGS = {
   }
   function programmeData() {
     const sheet = (DATA.programme || []).filter(x => x && x.titre && !String(x.titre).includes('[à compléter]'));
-    if (sheet.length) return sheet;
-    return (I18N[LANG] && I18N[LANG].programme_items) || I18N.fr.programme_items || [];
+    const base = sheet.length ? sheet : ((I18N[LANG] && I18N[LANG].programme_items) || I18N.fr.programme_items || []);
+    /* V3.20.0 — 7e étape fixe : le lieu du mariage, avec lien vers l'itinéraire. */
+    const L = C.programmeLieu || {};
+    if (L.actif === false || !L.lien) return base;
+    return base.concat([{ titre: t('lieu_titre'), description: t('lieu_desc'), lieuLien: L.lien }]);
   }
   function programmeEntryHtml(x, i) {
      const time = x.heure ? `<span class="programme-time">${esc(x.heure)}</span>` : '';
-     const symbols = ['✦', '☀', '✓', '♥', '♫', '☕'];
+     const symbols = ['✦', '☀', '✓', '♥', '♫', '☕', '⌖'];
      const number = String(i + 1).padStart(2, '0');
-     return `<article class="programme-entry programme-entry-${i + 1}" style="--programme-order:${i}">
+     return `<article class="programme-entry programme-entry-${i + 1}${x.lieuLien ? ' programme-entry-lieu' : ''}" style="--programme-order:${i}">
        <span class="programme-marker" aria-hidden="true"><span class="programme-symbol">${symbols[i] || '✦'}</span><small>${number}</small></span>
-       <div class="programme-entry-copy">${time}<h3>${esc(x.titre)}</h3>${x.lieu ? `<p class="programme-place">⌖ ${esc(x.lieu)}</p>` : ''}<div class="programme-description">${md(x.description || '')}</div></div>
+       <div class="programme-entry-copy">${time}<h3>${esc(x.titre)}</h3>${x.lieu ? `<p class="programme-place">⌖ ${esc(x.lieu)}</p>` : ''}<div class="programme-description">${md(x.description || '')}</div>${x.lieuLien ? `<a class="programme-lieu-btn" href="${esc(x.lieuLien)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('lieu_aria'))}"><span class="pl-ico" aria-hidden="true">🧭</span>${esc(t('lieu_btn'))}<span aria-hidden="true">→</span></a>` : ''}</div>
      </article>`;
    }
   function renderProgrammeIntro() {
@@ -4714,7 +4941,7 @@ window.UTMB_FLAGS = {
       RAW = d; DATA_SIG = sig; DATA = prepare(JSON.parse(sig));
     renderCoverSettings(); renderHero(); renderProgrammeIntro(); renderMemoryRibbon(); renderNav(); renderProgress(); renderPanel(); renderParchmentMap(); renderSections(); renderGalerie(); initScrollSpy(); initStrips();
     appliquerCorrectionsPage(false);
-    motsComposesInsecables(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
+    motsComposesInsecables(); emojisDroits(); appliquerTypographieStudio(); ajusterLignes(); ajusterInscriptionCouverturePc();
     document.body.classList.remove('chargement');
     return true;
   }
@@ -5203,10 +5430,10 @@ window.UTMB_FLAGS = {
 ~~~~javascript
 /* BROCÉLIANDE — service worker (appli installable + secours hors ligne)
    Stratégie « réseau d'abord » : les mises à jour du site sont toujours prises en compte. */
-const CACHE = 'utmb-broceliande-v3.18.0';
+const CACHE = 'utmb-broceliande-v3.22.0';
 const BASE = [
-  './', 'index.html', 'style.css?v=3.18.0', 'app.js?v=3.18.0', 'i18n.js?v=3.18.0',
-  'config.js?v=3.18.0', 'cover.js?v=3.18.0', 'prologue.js?v=3.18.0', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=3.22.0', 'app.js?v=3.22.0', 'i18n.js?v=3.22.0',
+  'config.js?v=3.22.0', 'cover.js?v=3.22.0', 'prologue.js?v=3.22.0', 'manifest.webmanifest',
   'icons/icon-192.png', 'assets/cover/cover-main-v333.png', 'assets/cover/Accueil_Mobile_Reference_V2.0.jpg',
   'assets/book/page-vierge.webp', 'assets/book/page-vierge-gauche.webp', 'assets/book/parchment-full-v370.webp',
   'assets/map/carte-broceliande.webp'
@@ -5262,7 +5489,7 @@ self.addEventListener('fetch', e => {
           jumelles: ['Vi tengo d\'occhio 👀', 'Marie e Lorenzo vi tengono d\'occhio 👀', 'Cerco il prossimo ristoro… 🔭'],
           montre: ['Il cronometro corre, avanti! ⏱️', 'Coraggio, il traguardo si avvicina!', 'Dai, teniamo il ritmo! 💪'],
           ravito: ['Ristoro in arrivo! 💧', 'Ricordati di bere! 💧', 'Un sorso e si riparte! 🧃'],
-          dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n° {n} 🏅'],
+          dossard: ['Benvenuti in gara! 🏅', 'Benvenuti in gara! Pettorale n. {n} 🏅'],
           deblocage: ['Nuovo passaggio sbloccato! 🔓', 'Nuovo passaggio sbloccato: {t}! 🔓'],
           matos: ['Non dimenticare di controllare l\'attrezzatura! 🎒'],
           embeter: ['Che c\'è ancora?! 😤', 'Non mi sembri molto pronto… 🤨', 'Pensi che il pettorale corra da solo? 🏃', 'Ehi! Sono in pieno pisolino di recupero! 😴'],

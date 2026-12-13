@@ -4,7 +4,7 @@ window.UTMB_I18N = {
   fr: {
     _nom: "Français", _locale: "fr-FR",
     cover_enter: "ENTREZ DANS LA LÉGENDE", cover_hint: "Ouvrir le grimoire", cover_aria: "Ouvrir le grimoire BROCÉLIANDE", countdown_label: "Avant le grand départ", chapter: "Chapitre",
-    programme_chapter: "Chapitre I", programme_title: "Programme", programme_intro: "Le déroulé du week-end, consigné dans le carnet de route.",
+    programme_chapter: "Chapitre I", programme_title: "Préface", programme_intro: "Le déroulé du week-end, consigné dans le carnet de course.",
     memory_eyebrow: "", memory_title: "SOUVENIRS DE ROUTE",
     nav_prev: "Page précédente", nav_next: "Page suivante", nav_cover: "Revenir à la couverture",
     programme_items: [
@@ -49,20 +49,24 @@ installer: "📲 Installer l'appli", installer_court: "Installer l'appli", insta
       indice_form: "🔓 Se débloque dès que vous aurez répondu à « {t} ».",
     toast_dossard: "🏅 Dossard attribué — rendez-vous sur la ligne de départ !",
     coach_off: "🐾 Masquer Coach", coach_on: "🐾 Faire revenir Coach", coach_embeter: "😈 Embêter le coach",
-    dossard_aria: "Votre dossard : n° {n}"
+    dossard_aria: "Votre dossard : n° {n}",
+    map_title: "Terres de légendes", map_alt: "Carte parchemin des Terres de légendes", map_aria: "Carte interactive du parcours de Brocéliande",
+    stages_aria: "Étapes du parcours", programme_aria: "Les sept moments du week-end",
+    lieu_titre: "Le Domaine des Hayes", lieu_desc: "Tout se joue au cœur de la forêt de Brocéliande, à Maxent (35380). Repérez le terrain avant le grand jour : GPS chargé, frontale facultative !", lieu_btn: "Repérage", lieu_aria: "Repérage : le Domaine des Hayes dans Google Maps (nouvel onglet)", cover_section_aria: "Couverture du grimoire BROCÉLIANDE",
+    footer_disclaimer: "Création privée et parodique — sans affiliation ni partenariat avec UTMB® World Series."
   },
   it: {
     _nom: "Italiano", _locale: "it-IT",
-    cover_enter: "ENTRATE NELLA LEGGENDA", cover_hint: "Aprire il grimorio", cover_aria: "Aprire il grimorio BROCÉLIANDE", countdown_label: "Alla grande partenza", chapter: "Capitolo",
-    programme_chapter: "Capitolo I", programme_title: "Programma", programme_intro: "Il programma del fine settimana, annotato nel diario di viaggio.",
-    memory_eyebrow: "", memory_title: "RICORDI DI VIAGGIO",
+    cover_enter: "ENTRATE NELLA LEGGENDA", cover_hint: "Aprire il grimorio", cover_aria: "Aprire il grimorio BROCÉLIANDE", countdown_label: "Prima della grande partenza", chapter: "Capitolo",
+    programme_chapter: "Capitolo I", programme_title: "Prefazione", programme_intro: "Lo svolgimento del fine settimana, annotato nel diario di gara.",
+    memory_eyebrow: "", memory_title: "RICORDI DI PERCORSO",
     nav_prev: "Pagina precedente", nav_next: "Pagina successiva", nav_cover: "Torna alla copertina",
     programme_items: [
-      { titre: "Venerdì sera: Il riscaldamento delle truppe (Edizione Amici)", description: "Si aprono le ostilità con calma, davanti a un bicchiere e qualcosa da sgranocchiare.\n\nAttenzione: serata strettamente riservata al team degli amici; la famiglia ha il quartiere libero per riposarsi (vi servirà energia per sabato)." },
-      { titre: "Sabato mattina: Operazione « Mattinata tranquilla »", description: "Nessun programma ufficiale al mattino! Approfittatene per sistemare l’acconciatura, stirare la camicia più bella o semplicemente dormire. Vi vogliamo freschi e riposati." },
+      { titre: "Venerdì sera: Il riscaldamento delle truppe (Edizione Amici)", description: "Si aprono le ostilità con calma, davanti a un bicchiere e qualcosa da sgranocchiare.\n\nAttenzione: serata strettamente riservata al team degli amici; la famiglia è libera di riposarsi (vi servirà energia per sabato)." },
+      { titre: "Sabato mattina: Operazione « Sveglia comoda »", description: "Nessun programma ufficiale al mattino! Approfittatene per sistemare l’acconciatura, stirare la camicia più bella o semplicemente dormire. Vi vogliamo freschi e riposati." },
       { titre: "Sabato, primo pomeriggio: Il « Sì » ufficiale (Accesso VIP)", description: "Passaggio lampo davanti al Sindaco per rendere tutto ufficiale. Per ragioni di capienza, questo momento si svolgerà in un gruppo molto ristretto: soltanto genitori, fratelli, sorelle e i nostri preziosi testimoni.\n\nPer tutti gli altri, appuntamento direttamente alla tappa successiva!" },
       { titre: "Sabato, tardo pomeriggio: La cerimonia laica alla tenuta", description: "È qui che ci ritroviamo tutti! Tirate fuori i fazzoletti (e gli occhiali da sole): ci diremo « sì » per davvero nel cuore della tenuta." },
-      { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Cominciano le cose serie. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
+      { titre: "Sabato sera: Aperitivo, cena e FIESTA", description: "Adesso si fa sul serio. In programma: bollicine, una buona cena e una pista da ballo aperta fino a notte fonda." },
       { titre: "Domenica a pranzo: Il brunch di recupero", description: "Perché non ci si saluta così in fretta, torniamo a tavola alla tenuta! Venite comodi (occhiali scuri decisamente ammessi) per commentare la serata e recuperare le forze." }
     ],
     gate_titre: "Area riservata ai corridori", gate_texte: "Inserite il codice indicato sulla partecipazione.",
@@ -84,7 +88,7 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
     progress: "{n} / {t} punti di passaggio sbloccati", survol: "⟳ Sorvolo", ensemble: "⌂ Vista d'insieme",
     mode2d: "🗺️ 2D", mode3d: "⛰️ 3D", info2d: "Mappa 2D attivata su questo dispositivo.",
     galerie_eyebrow: "Ricordi di sentiero", galerie: "Galleria",
-    nouveau: "Nuovo", verrouille: "Punto di passaggio bloccato", bientot: "Disponibile a breve",
+    nouveau: "Nuovo", verrouille: "Punto di passaggio bloccato", bientot: "Si sblocca a breve",
     toast_new: "🎉 Nuovo punto di passaggio sbloccato: {t}!", toast_tap: "toccate di nuovo per leggere",
     en_savoir: "Scopri di più", voir_reserver: "Vedi / prenota →",
     demo: "Modalità demo: il modulo sarà attivo una volta collegato il Google Sheet.",
@@ -94,26 +98,30 @@ installer: "📲 Installa l'app", installer_court: "Installa l'app", installe: "
     e_requis: "Rispondete a « {q} ».", e_nombre: "« {q} »: indicate un numero tra {min} e {max}.",
     e_email: "Indirizzo e-mail non valido.",
     e_demo: "Modalità demo: nulla è stato inviato.", e_envoi: "Ops, invio non riuscito. Riprovate tra un istante.",
-      envoi: "Invio…", ok_dossard: "Iscrizione confermata! Il vostro pettorale: n° {n} 🏅", ok: "Grazie, ricevuto!",
+      envoi: "Invio…", ok_dossard: "Iscrizione confermata! Il vostro pettorale: n. {n} 🏅", ok: "Grazie, ricevuto!",
       ok_matos: "Non dimenticare di controllare l'attrezzatura! 🎒👟🔦⛰️",
       indice_form: "🔓 Si sblocca non appena avrete risposto a « {t} ».",
     toast_dossard: "🏅 Pettorale assegnato — ci vediamo alla partenza!",
     coach_off: "🐾 Nascondi Coach", coach_on: "🐾 Richiama Coach", coach_embeter: "😈 Stuzzica il coach",
-    dossard_aria: "Il tuo pettorale: n° {n}"
+    dossard_aria: "Il tuo pettorale: n. {n}",
+    map_title: "Terre di leggende", map_alt: "Mappa su pergamena delle Terre di leggende", map_aria: "Mappa interattiva del percorso di Brocéliande",
+    stages_aria: "Tappe del percorso", programme_aria: "I sette momenti del fine settimana",
+    lieu_titre: "Il Domaine des Hayes", lieu_desc: "Tutto si gioca nel cuore della foresta di Brocéliande, a Maxent (35380). Fate una ricognizione prima del grande giorno: GPS carico, frontale facoltativa!", lieu_btn: "Ricognizione", lieu_aria: "Ricognizione: il Domaine des Hayes su Google Maps (nuova scheda)", cover_section_aria: "Copertina del grimorio BROCÉLIANDE",
+    footer_disclaimer: "Creazione privata e parodistica — senza alcuna affiliazione né partnership con UTMB® World Series."
   },
   es: {
     _nom: "Español", _locale: "es-CL",
-    cover_enter: "ENTRAD EN LA LEYENDA", cover_hint: "Abrir el grimorio", cover_aria: "Abrir el grimorio BROCÉLIANDE", countdown_label: "Para la gran salida", chapter: "Capítulo",
-    programme_chapter: "Capítulo I", programme_title: "Programa", programme_intro: "El programa del fin de semana, anotado en el cuaderno de ruta.",
+    cover_enter: "ENTREN EN LA LEYENDA", cover_hint: "Abrir el grimorio", cover_aria: "Abrir el grimorio BROCÉLIANDE", countdown_label: "Antes de la gran largada", chapter: "Capítulo",
+    programme_chapter: "Capítulo I", programme_title: "Prefacio", programme_intro: "Así será el fin de semana, anotado en la libreta de carrera.",
     memory_eyebrow: "", memory_title: "RECUERDOS DEL CAMINO",
     nav_prev: "Página anterior", nav_next: "Página siguiente", nav_cover: "Volver a la portada",
     programme_items: [
-      { titre: "Viernes por la noche: El calentamiento de las tropas (Edición Amigos)", description: "Empezamos las hostilidades con calma, alrededor de una copa y algo para picar.\n\nAtención: velada estrictamente reservada al equipo de amigos; la familia tiene descanso libre (necesitarán energía para el sábado)." },
-      { titre: "Sábado por la mañana: Operación « Mañana tranquila »", description: "¡No hay programa oficial por la mañana! Aprovechen para retocar el peinado, planchar su mejor camisa o simplemente dormir. Los queremos frescos y descansados." },
-      { titre: "Sábado, primera hora de la tarde: El « Sí » oficial (Acceso VIP)", description: "Paso relámpago ante el Alcalde para hacerlo todo oficial. Por razones de aforo, este momento será en un grupo muy reducido: únicamente los padres, hermanos y nuestros queridos testigos.\n\nPara todos los demás, ¡nos vemos directamente en la etapa siguiente!" },
-      { titre: "Sábado, final de la tarde: La ceremonia laica en la finca", description: "¡Aquí nos reunimos todos! Saquen los pañuelos (y los lentes de sol): nos diremos « sí » de verdad en medio de la finca." },
-      { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Empieza lo serio. En el programa: burbujas, una buena cena y una pista de baile abierta hasta el final de la noche." },
-      { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en la finca! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
+      { titre: "Viernes por la noche: El calentamiento de las tropas (Edición Amigos)", description: "Empezamos las hostilidades con calma, alrededor de una copa y algo para picar.\n\nAtención: velada estrictamente reservada al equipo de amigos; la familia queda libre para descansar (necesitarán energía para el sábado)." },
+      { titre: "Sábado por la mañana: Operación « Dormir hasta tarde »", description: "¡No hay programa oficial por la mañana! Aprovechen para retocar el peinado, planchar su mejor camisa o simplemente dormir. Los queremos frescos y descansados." },
+      { titre: "Sábado, primera hora de la tarde: El « Sí » oficial (Acceso VIP)", description: "Paso relámpago ante el Alcalde para hacerlo todo oficial. Por razones de capacidad, este momento será en un grupo muy reducido: únicamente los padres, hermanos y nuestros queridos testigos.\n\nPara todos los demás, ¡nos vemos directamente en la etapa siguiente!" },
+      { titre: "Sábado, final de la tarde: La ceremonia laica en el fundo", description: "¡Aquí nos reunimos todos! Saquen los pañuelos (y los lentes de sol): nos diremos « sí » de verdad en medio del fundo." },
+      { titre: "Sábado por la noche: Aperitivo, cena y FIESTA", description: "Ahora empieza lo bueno. En el programa: espumante, una buena cena y una pista de baile abierta hasta que salga el sol." },
+      { titre: "Domingo al mediodía: El brunch de recuperación", description: "Como no vamos a despedirnos tan rápido, ¡volvemos a poner la mesa en el fundo! Vengan cómodos (los lentes oscuros están más que permitidos) para comentar la noche y recuperar fuerzas." }
     ],
     gate_titre: "Zona de acceso de corredores", gate_texte: "Ingresen el código que aparece en la invitación.",
     gate_ph: "Código de acceso", gate_btn: "Entrar al recorrido", gate_err: "Código incorrecto — revisen la invitación.",
@@ -134,7 +142,7 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
     progress: "{n} / {t} puntos de paso desbloqueados", survol: "⟳ Sobrevuelo", ensemble: "⌂ Vista general",
     mode2d: "🗺️ 2D", mode3d: "⛰️ 3D", info2d: "Mapa 2D activado en este dispositivo.",
     galerie_eyebrow: "Recuerdos de senderos", galerie: "Galería",
-    nouveau: "Nuevo", verrouille: "Punto de paso bloqueado", bientot: "Disponible próximamente",
+    nouveau: "Nuevo", verrouille: "Punto de paso bloqueado", bientot: "Se desbloquea pronto",
     toast_new: "🎉 ¡Nuevo punto de paso desbloqueado: {t}!", toast_tap: "toquen de nuevo para leer",
     en_savoir: "Más información", voir_reserver: "Ver / reservar →",
     demo: "Modo demo: el formulario estará activo cuando se conecte el Google Sheet.",
@@ -149,7 +157,11 @@ installer: "📲 Instalar la app", installer_court: "Instalar la app", installe:
       indice_form: "🔓 Se desbloquea en cuanto respondan a « {t} ».",
     toast_dossard: "🏅 Dorsal asignado — ¡nos vemos en la largada!",
     coach_off: "🐾 Ocultar Coach", coach_on: "🐾 Traer de vuelta a Coach", coach_embeter: "😈 Molestar al coach",
-    dossard_aria: "Tu dorsal: n.º {n}"
+    dossard_aria: "Tu dorsal: n.º {n}",
+    map_title: "Tierras de leyendas", map_alt: "Mapa en pergamino de las Tierras de leyendas", map_aria: "Mapa interactivo del recorrido de Brocéliande",
+    stages_aria: "Etapas del recorrido", programme_aria: "Los siete momentos del fin de semana",
+    lieu_titre: "El Domaine des Hayes", lieu_desc: "Todo se juega en el corazón del bosque de Brocéliande, en Maxent (35380). Reconozcan el terreno antes del gran día: GPS cargado, ¡linterna frontal opcional!", lieu_btn: "Reconocimiento", lieu_aria: "Reconocimiento: el Domaine des Hayes en Google Maps (nueva pestaña)", cover_section_aria: "Portada del grimorio BROCÉLIANDE",
+    footer_disclaimer: "Creación privada y paródica — sin afiliación ni asociación con UTMB® World Series."
   }
 };
 
@@ -158,4 +170,61 @@ window.UTMB_FLAGS = {
   fr: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg>',
   it: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>',
   es: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#D52B1E"/><rect width="3" height="1" fill="#fff"/><rect width="1" height="1" fill="#0039A6"/><polygon fill="#fff" points="0.500,0.200 0.567,0.407 0.785,0.407 0.609,0.535 0.676,0.743 0.500,0.615 0.324,0.743 0.391,0.535 0.215,0.407 0.433,0.407"/></svg>'
+};
+/* V3.19.0 — Traductions des textes du Google Sheet (onglets Etapes, Hebergements, Programme).
+   Clé = texte français EXACT du Sheet (majuscules, apostrophes et espaces indifférents).
+   Texte modifié dans le Sheet sans traduction ici → le français s'affiche (aucune casse).
+   Pour ajouter une traduction : "texte français": ["italiano", "español"], */
+window.UTMB_SHEET_I18N = {
+  /* Etapes */
+  "Départ": ["Partenza", "Largada"],
+  "Présence": ["Presenza", "Asistencia"],
+  "Confirmez votre inscription": ["Confermate la vostra iscrizione", "Confirmen su inscripción"],
+  "Retrait des dossards": ["Ritiro dei pettorali", "Retiro de dorsales"],
+  "Pas de dossard sans inscription ! Dites-nous si vous serez sur la ligne de départ.":
+    ["Niente pettorale senza iscrizione! Diteci se sarete sulla linea di partenza.", "¡Sin inscripción no hay dorsal! Cuéntennos si estarán en la largada."],
+  /* V3.20.0 — « Ravito » : « Stazione di rifornimento » (IT) / « Estación de repostaje » (ES), partout. */
+  "Ravito": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Ravito 1": ["Stazione di rifornimento 1", "Estación de repostaje 1"],
+  "Ravito 2": ["Stazione di rifornimento 2", "Estación de repostaje 2"],
+  "Ravito 3": ["Stazione di rifornimento 3", "Estación de repostaje 3"],
+  "Ravito 4": ["Stazione di rifornimento 4", "Estación de repostaje 4"],
+  "Vérification du matériel obligatoire": ["Controllo del materiale obbligatorio", "Control de equipo obligatorio"],
+  "Hébergement": ["Alloggio", "Alojamiento"],
+  "Où poser le sac": ["Dove posare lo zaino", "Dónde dejar la mochila"],
+  "Voici quelques adresses pour récupérer après l'effort.":
+    ["Ecco qualche indirizzo per recuperare dopo lo sforzo.", "Aquí van algunas direcciones para recuperarse después del esfuerzo."],
+  "Base vie": ["Base vita", "Base de vida"],
+  "Barrière horaire": ["Cancello orario", "Tiempo de corte"],
+  "Programme": ["Programma", "Programa"],
+  "Le Jour J minute par minute": ["Il grande giorno minuto per minuto", "El gran día minuto a minuto"],
+  "Le dernier kilomètre": ["L'ultimo chilometro", "El último kilómetro"],
+  "Plan du site": ["Mappa del luogo", "Plano del lugar"],
+  "Repérage du terrain": ["Ricognizione del terreno", "Reconocimiento del terreno"],
+  "Arrivée": ["Arrivo", "Meta"],
+  "Graal…et champagne": ["Graal… e champagne", "Grial… y champaña"],
+  "Graal… et champagne": ["Graal… e champagne", "Grial… y champaña"],
+  "Grimoire d'Or": ["Grimorio d'Oro", "Grimorio de Oro"],
+  "Livre d'or des finishers": ["Libro d'oro dei finisher", "Libro de oro de los finishers"],
+  "Débloqué prochainement": ["Si sblocca a breve", "Se desbloquea pronto"],
+  /* Hebergements */
+  "Sur place": ["In loco", "En el lugar"],
+  "Alentours de Maxent": ["Dintorni di Maxent", "Alrededores de Maxent"],
+  "67€/personne pour 2 nuits ou 45€/personne pour 1 nuit":
+    ["67 €/persona per 2 notti o 45 €/persona per 1 notte", "67 €/persona por 2 noches o 45 €/persona por 1 noche"],
+  "Liste Airbnb non exhaustive": ["Elenco Airbnb non esaustivo", "Lista de Airbnb no exhaustiva"]
+};
+/* V3.21.0 — Points de passage (colonne « cp » de l'onglet Etapes) : vocabulaire trail imposé en IT / ES.
+   Clés : texte français ET formes déjà traduites automatiquement par l'Apps Script. Un numéro final est conservé
+   (« Ravito 3 » → « Stazione di rifornimento 3 »). */
+window.UTMB_SHEET_I18N_CP = {
+  "Base vie": ["Base vita", "Base de vida"],
+  "alloggi": ["Base vita", "Base de vida"], "alloggio": ["Base vita", "Base de vida"],
+  "alojamiento": ["Base vita", "Base de vida"], "alojamientos": ["Base vita", "Base de vida"],
+  "Base vita": ["Base vita", "Base de vida"], "Base de vida": ["Base vita", "Base de vida"],
+  "Ravito": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Ristoro": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Rifornimento": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Avituallamiento": ["Stazione di rifornimento", "Estación de repostaje"],
+  "Abastecimiento": ["Stazione di rifornimento", "Estación de repostaje"]
 };
